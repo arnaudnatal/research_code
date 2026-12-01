@@ -446,7 +446,6 @@ pwcorr tot_income tot_weal tot_expe, sig
 spearman tot_income tot_weal tot_expe, stats(rho p)
 
 
-
 ********** 2016
 use"panel_v1", clear
 keep if year==2016
@@ -455,14 +454,12 @@ pwcorr tot_income tot_weal tot_expe, sig
 spearman tot_income tot_weal tot_expe, stats(rho p)
 
 
-
 ********** 2020
 use"panel_v1", clear
 keep if year==2020
 *
 pwcorr tot_income tot_weal tot_expe, sig
 spearman tot_income tot_weal tot_expe, stats(rho p)
-
 
 
 ********** 2026
@@ -478,74 +475,17 @@ spearman tot_income tot_weal tot_expe, stats(rho p)
 
 
 
-
-
-
-
-
 /*
 À partir des boxplots :
 - Hausse des inégalités de revenu
 - Baisse des inégalités de patrimoine
 - Hausse des inégalités de dépense
 
-
 Gini:
 - Revenu : hausse jusqu'en 2020 puis baisse
 - Patrimoine : hausse jusqu'en 2016 puis baisse
 - Dépenses : hausse
 */
-
-
-
-
-
-
-
-
-
-
-
-****************************************
-* Time serie clust
-****************************************
-
-********** Prepa
-use"panel_v1", clear
-
-* Selection
-keep HHID_panel time tot_income
-rename tot_income income
-replace income=1 if income==0
-
-* Only panel
-bys HHID_panel: gen  n=_N
-ta n
-keep if n==4
-drop n
-
-* Log
-gen logincome=log(income)
-
-* Reshape
-reshape wide income logincome, i(HHID_panel) j(time)
-order HHID_panel income1 income2 income3 income4
-
-* Export
-export delimited using "income", replace
-
-********** R
-
-********** Import
-import delimited "indextrend.csv", clear
-rename hhid_panel HHID_panel
-drop v1
-ta res
-
-
-****************************************
-* END
-
 
 
 
@@ -584,10 +524,10 @@ order HHID_panel income1 income2 income3 income4
 
 * CAH
 cluster wardslinkage logincome1 logincome2 logincome3 logincome4, measure(L2squared)
-*cluster dendrogram, cutnumber(100)
-cluster gen cluster5=groups(5)
-tab cluster5
-br HHID_panel if cluster5==4
+cluster dendrogram, cutnumber(100)
+cluster gen cluster=groups(5)
+tab cluster
+br HHID_panel if cluster==4
 /*
 Cluster 4 qui plonge
 HHID_panel
@@ -611,7 +551,7 @@ SEM40
 
 
 * Reshape
-keep HHID_panel logincome* cluster5
+keep HHID_panel logincome* cluster
 reshape long logincome, j(time) i(HHID_panel)
 
 gen year=.
@@ -621,17 +561,17 @@ replace year=2020 if time==3
 replace year=2026 if time==4
 
 * CI
-bysort cluster5 year: egen med=median(logincome)
-bysort cluster5 year: egen p25=pctile(logincome), p(25)
-bysort cluster5 year: egen p75=pctile(logincome), p(75)
-egen tag=tag(cluster5 year)
-sort cluster5 HHID_panel year
+bysort cluster year: egen med=median(logincome)
+bysort cluster year: egen p25=pctile(logincome), p(25)
+bysort cluster year: egen p75=pctile(logincome), p(75)
+egen tag=tag(cluster year)
+sort cluster HHID_panel year
 
 * Graph with each HH
 set graph off
 forvalues i=1/5 {
 preserve
-keep if cluster5==`i'
+keep if cluster==`i'
 twoway ///
 (line logincome year, connect(L) lcolor(black%10)) ///
 (connected med year if tag==1, sort lcolor(black) mcolor(black) msymbol(O) msize(small) lwidth(medium)), ///
@@ -649,16 +589,14 @@ graph combine clust1 clust2 clust3 clust4 clust5
 
 * Graph with median
 twoway ///
-(connected med year if tag & cluster5==1, sort) ///
-(connected med year if tag & cluster5==2, sort) ///
-(connected med year if tag & cluster5==3, sort) ///
-(connected med year if tag & cluster5==4, sort) ///
-(connected med year if tag & cluster5==5, sort), ///
+(connected med year if tag & cluster==1, sort) ///
+(connected med year if tag & cluster==2, sort) ///
+(connected med year if tag & cluster==3, sort) ///
+(connected med year if tag & cluster==4, sort) ///
+(connected med year if tag & cluster==5, sort), ///
 xtitle("") xlabel(2010 2016 2020 2026) ///
 ytitle("Log income relative to 2010") ///
 legend(order(1 "Cluster 1" 2 "Cluster 2" 3 "Cluster 3" 4 "Cluster 4" 5 "Cluster 5") col(3) pos(6)) 
-
-
 
 ****************************************
 * END
