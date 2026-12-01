@@ -28,104 +28,45 @@ library(ggplot2)
 
 
 #--- Open datasets
-wealth<-read.csv("wealth.csv")
 income<-read.csv("income.csv")
 
 
 
 #--- Matrices creation
-indexass<-as.matrix(cbind(wealth$wealth2010, wealth$wealth2016, wealth$wealth2020, wealth$wealth2026))
-indexinc<-as.matrix(cbind(income$income2010, income$income2016, income$income2020, income$income2026))
+index<-as.matrix(cbind(income$logincome1, income$logincome2, income$logincome3, income$logincome4))
 
 
 
 #--- Trends analysis clustering
-interactive_clustering(indexass)
+interactive_clustering(index)
 
 
 
 
 #--- Manually trends analysis
-clustseed1<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=2,
-  trace=TRUE,
-  error.check=TRUE
-)
+cl<-tsclust(index,
+  type = "hierarchical",
+  distance = "L2",
+  k = 5L,
+  seed = 0L,
+  preproc = NULL,
+  control = hierarchical_control(method = "ward.D")
+  )
 
-clustseed2<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=3,
-  trace=TRUE,
-  error.check=TRUE
-)
-
-clustseed3<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=4,
-  trace=TRUE,
-  error.check=TRUE
-)
-
-clustseed4<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=12,
-  trace=TRUE,
-  error.check=TRUE
-)
+plot(cl, type = "dendrogram")
+plot(cl, type = "series")
+plot(cl, type = "centroids")
 
 
-clustseed5<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=13,
-  trace=TRUE,
-  error.check=TRUE
-)
 
-
-clustseed6<-tsclust(
-  series=index,
-  type="partitional",
-  k=3,
-  distance="euclidean",
-  centroid="pam",
-  seed=14,
-  trace=TRUE,
-  error.check=TRUE
-)
 
 
 
 #--- Datasets extraction
-cluster1<-clustseed1@cluster
-cluster2<-clustseed2@cluster
-cluster3<-clustseed3@cluster
-cluster4<-clustseed4@cluster
-cluster5<-clustseed5@cluster
-cluster6<-clustseed6@cluster
+res<-clust@cluster
 
 
 #--- Step2
-data<-cbind(data, cluster1, cluster2, cluster3, cluster4, cluster5, cluster6)
+data<-cbind(income, res)
 
 write.csv(data,"indextrend.csv")
