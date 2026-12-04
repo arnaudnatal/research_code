@@ -8,7 +8,10 @@ gl link = "inequalities"
 *Desc
 *-----
 *do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
-do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
+*do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
+cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
+ssc install blindschemes, replace
+set scheme plotplain, perm
 *-------------------------
 
 
@@ -22,9 +25,9 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
 ****************************************
 
 ********** Income
-use"panel_v3", clear
+use"panel_v1", clear
 
-rename monthlyincome income_m
+rename month_tot_income_pc income_m
 gen income_se=income_m
 gen income_iqr=income_m
 
@@ -42,18 +45,18 @@ twoway ///
 (rarea income_ub income_lb year if caste==2, color(plr1%10)) ///
 (connected income_m year if caste==3, color(plg1)) ///
 (rarea income_ub income_lb year if caste==3, color(plg1%10)) ///
-, title("Monthly income") ytitle("1k rupees") ylabel(10(3)25) ///
-xtitle("") ///
+, title("Average monthly income per capita") ytitle("Rupees") ylabel() ///
+xtitle("") xlabel(2010(2)2026) ///
 legend(order(1 "Dalits" 3 "Middle castes" 5 "Upper castes") pos(6) col(3)) ///
-scale(1.2) name(inc, replace)
-
+name(inc, replace)
+graph export "graph/mean_caste.png", as(png) replace
 
 
 
 ********** Wealth
-use"panel_v3", clear
+use"panel_v1", clear
 
-rename assets_total assets_m
+rename tot_weal assets_m
 gen assets_se=assets_m
 gen assets_iqr=assets_m
 
@@ -74,14 +77,7 @@ twoway ///
 , title("Wealth") ytitle("1k rupees") ylabel(0(1000)5000) ///
 xtitle("") ///
 legend(order(1 "Dalits" 3 "Middle castes" 5 "Upper castes") pos(6) col(3)) ///
-scale(1.2) name(ass, replace)
-
-
-
-
-*********** Combine
-grc1leg inc ass, note("{it:Note:} For 405 households in 2010, 492 in 2016-2017, and 625 in 2020-2021.", size(vsmall))
-graph export "graph_HH/Level_caste_HH.png", as(png) replace
+name(ass, replace)
 
 
 ****************************************
@@ -104,10 +100,10 @@ graph export "graph_HH/Level_caste_HH.png", as(png) replace
 ****************************************
 * Quintiles of income by caste
 ****************************************
-use"panel_v3", clear
+use"panel_v1", clear
 
 foreach i in 2010 2016 2020 2026 {
-xtile q_inc_`i'=monthlyincome if year==`i', n(5)
+xtile q_inc_`i'=month_tot_income_pc if year==`i', n(5)
 }
 
 gen q_inc=.
@@ -123,7 +119,7 @@ ta q_inc caste if year==2016, row nofreq chi2
 ta q_inc caste if year==2020, row nofreq chi2
 ta q_inc caste if year==2026, row nofreq chi2
 
-
+/*
 ***** Graph
 import excel "Quintiles.xlsx", sheet("Income_HH") firstrow clear
 label define time 1"2010" 2"2016-2017" 3"2020-2021" 4"2026"
@@ -187,9 +183,7 @@ title("2026") ///
 legend(order(1 "Dalits" 2 "Middle castes" 3 "Upper castes") pos(6) col(3)) ///
 note("Pearson Chi2(8)=15.98   Pr=0.04", size(small)) ///
 name(compo4, replace)
-
-grc1leg compo1 compo2 compo3 compo4, col(2) name(comp, replace) note("{it:Note:} For 405 households in 2010, 492 in 2016-2017, and 625 in 2020-2021.", size(vsmall))
-graph export "graph_HH/Quintinc_caste_HH.png", as(png) replace
+*/
 
 ****************************************
 * END
@@ -205,14 +199,14 @@ graph export "graph_HH/Quintinc_caste_HH.png", as(png) replace
 
 
 
-
+/*
 ****************************************
 * Quintiles of assets by caste
 ****************************************
-use"panel_v3", clear
+use"panel_v1", clear
 
 foreach i in 2010 2016 2020 2026 {
-xtile q_ass_`i'=assets_total if year==`i', n(5)
+xtile q_ass_`i'=tot_weal if year==`i', n(5)
 }
 
 gen q_ass=.
@@ -229,6 +223,7 @@ ta q_ass caste if year==2020, row nofreq chi2
 ta q_ass caste if year==2026, row nofreq chi2
 
 
+/*
 ***** Graph
 import excel "Quintiles.xlsx", sheet("Wealth_HH") firstrow clear
 label define time 1"2010" 2"2016-2017" 3"2020-2021" 4"2026"
@@ -292,12 +287,11 @@ title("2026") ///
 legend(order(1 "Dalits" 2 "Middle castes" 3 "Upper castes") pos(6) col(3)) ///
 note("Pearson Chi2(8)=52.85   Pr=0.00", size(small)) ///
 name(compo4, replace)
-
-grc1leg compo1 compo2 compo3 compo4, col(2) name(comp, replace) note("{it:Note:} For 405 households in 2010, 492 in 2016-2017, and 625 in 2020-2021.", size(vsmall))
-graph export "graph_HH/Quintass_caste_HH.png", as(png) replace
+*/
 
 ****************************************
 * END
+*/
 
 
 
@@ -311,12 +305,11 @@ graph export "graph_HH/Quintass_caste_HH.png", as(png) replace
 
 
 
-
-
+/*
 ****************************************
 * Source and caste
 ****************************************
-use"panel_v3", clear
+use"panel_v1", clear
 
 ********** Stat income
 * 2010
@@ -397,24 +390,6 @@ ta `x' caste, col nofreq
 }
 restore
 
-****************************************
-* END
-
-
-
-
-
-
-
-
-
-
-
-
-
-****************************************
-* Source and caste
-****************************************
 
 ********** Income
 import excel "Sources_caste.xlsx", sheet("Income") firstrow clear
@@ -462,7 +437,7 @@ graph export "graph_HH/Source_caste_ass.png", as(png) replace
 
 ****************************************
 * END
-
+*/
 
 
 
@@ -480,50 +455,50 @@ graph export "graph_HH/Source_caste_ass.png", as(png) replace
 
 
 ****************************************
-* Population share vs income and assets shares
+* Ineq decomposition
 ****************************************
 
 ********** Stat
-use"panel_v3", clear
+use"panel_v1", clear
 
 *** Income
 cls
 * 2010
-ineqdeco monthlyincome if year==2010, by(caste)
+ineqdeco month_tot_income_pc if year==2010, by(caste)
 
 cls
 * 2016
-ineqdeco monthlyincome if year==2016, by(caste)
+ineqdeco month_tot_income_pc if year==2016, by(caste)
 
 cls
 * 2020
-ineqdeco monthlyincome if year==2020, by(caste)
+ineqdeco month_tot_income_pc if year==2020, by(caste)
 
 cls
 * 2026
-ineqdeco monthlyincome if year==2026, by(caste)
+ineqdeco month_tot_income_pc if year==2026, by(caste)
 
 
 *** Assets
 cls
 * 2010
-ineqdeco assets_total if year==2010, by(caste)
+ineqdeco tot_weal if year==2010, by(caste)
 
 cls
 * 2016
-ineqdeco assets_total if year==2016, by(caste)
+ineqdeco tot_weal if year==2016, by(caste)
 
 cls
 * 2020
-ineqdeco assets_total if year==2020, by(caste)
+ineqdeco tot_weal if year==2020, by(caste)
 
 cls
 * 2026
-ineqdeco assets_total if year==2026, by(caste)
+ineqdeco tot_weal if year==2026, by(caste)
 
 
 
-
+/*
 ********** Graph
 import excel "Pop_shares.xlsx", sheet("HH") firstrow clear
 drop if year==.
@@ -536,6 +511,7 @@ graph bar (mean) pop income wealth, over(year) over(caste) ///
 ylabel(0(10)60) ymtick(0(5)60) ytitle("Percent") ///
 legend(order(1 "Share in the population" 2 "Share in the total monthly income" 3 "Share in the total wealth") col(1) pos(6)) scale(1.2) note("{it:Note:} For 405 households in 2010, 492 in 2016-2017, and 625 in 2020-2021.", size(vsmall))
 graph export "graph_HH/Shares_HH.png", as(png) replace
+*/
 
 ****************************************
 * END

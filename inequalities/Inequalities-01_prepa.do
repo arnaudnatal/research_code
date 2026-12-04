@@ -8,7 +8,10 @@ gl link = "inequalities"
 *Prepa HH
 *-----
 *do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
-do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
+*do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
+cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
+*ssc install blindschemes, replace
+set scheme plotplain, perm
 *-------------------------
 
 
@@ -68,11 +71,26 @@ drop _merge
 
 * Add income
 merge 1:1 HHID2010 using "raw/RUME-occup_HH", keepusing(incomeagri_HH incomenonagri_HH annualincome_HH ///
-incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH)
+incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH nbworker_HH nbnonworker_HH nonworkersratio)
 drop _merge
 
 * Add remittances
 merge 1:1 HHID2010 using "raw/RUME-transferts_HH", keepusing(remreceived_HH pension_HH)
+drop _merge
+
+* Add head and HH characteristics
+merge 1:1 HHID2010 using "raw/RUME-family", keepusing(HHsize HH_count_child head_sex head_age head_mocc_occupation head_edulevel sexratio dependencyratio)
+drop _merge
+gen head_maritalstatus=1
+
+* Add debt
+preserve
+use"raw/RUME-loans_mainloans_new", clear
+keep HHID2010 loanbalance
+collapse (sum) loanbalance, by(HHID2010)
+save"_temp", replace
+restore
+merge 1:1 HHID2010 using "_temp"
 drop _merge
 
 * Gold
@@ -85,8 +103,15 @@ keep if _merge==3
 drop _merge
 rename HHID2010 HHID
 
-*Year
+* Year
 gen year=2010
+
+* Caste
+merge 1:1 HHID_panel year using "raw/JatisCastePanel"
+keep if _merge==3
+drop _merge
+rename jatisn jatis
+rename casten caste
 
 
 * Nouvelles estimations des biens de consommation durables en 2010
@@ -125,7 +150,7 @@ save"_temp_RUME", replace
 
 
 
-
+/*
 ****************************************
 * Estimation consumer good prices 2010
 ****************************************
@@ -176,7 +201,7 @@ tabstat car cookgas computer antenna bike fridge furniture tailormach phone land
 
 ****************************************
 * END
-
+*/
 
 
 
@@ -218,7 +243,7 @@ rename vi area
 decode villageid, gen(vi)
 drop villageid
 rename vi villageid
-drop dummymarriage area dummydemonetisation
+drop area 
 foreach x in house housetitle {
 decode `x', gen(`x'_str)
 drop `x'
@@ -236,12 +261,27 @@ drop _merge
 
 * Add income
 merge 1:1 HHID2016 using "raw/NEEMSIS1-occup_HH", keepusing(incomeagri_HH incomenonagri_HH annualincome_HH ///
-incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH)
+incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH nbworker_HH nbnonworker_HH nonworkersratio)
 drop _merge
 
 * Add remittances
 merge 1:1 HHID2016 using "raw/NEEMSIS1-transferts_HH", keepusing(remreceived_HH pension_HH)
 drop _merge
+
+* Add head and HH characteristics
+merge 1:1 HHID2016 using "raw/NEEMSIS1-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
+drop _merge
+
+* Add debt
+preserve
+use"raw/NEEMSIS1-loans_mainloans_new", clear
+keep HHID2016 loanbalance
+collapse (sum) loanbalance, by(HHID2016)
+save"_temp", replace
+restore
+merge 1:1 HHID2016 using "_temp"
+drop _merge
+
 * Gold
 merge 1:1 HHID2016 using "raw/NEEMSIS1-gold_HH", keepusing(goldquantity_HH)
 drop _merge
@@ -254,6 +294,13 @@ rename HHID2016 HHID
 
 * Year
 gen year=2016
+
+* Caste
+merge 1:1 HHID_panel year using "raw/JatisCastePanel"
+keep if _merge==3
+drop _merge
+rename jatisn jatis
+rename casten caste
 
 save"_temp_NEEMSIS1", replace
 ****************************************
@@ -310,7 +357,7 @@ rename vi area
 decode villageid, gen(vi)
 drop villageid
 rename vi villageid
-drop compensation compensationamount dummymarriage area
+drop compensation compensationamount area
 destring house, replace
 label define house 1"Own house" 2"Joint property between wife and husband families" 3"Family property inherited at a parents death" 4"Rental"
 label values house house
@@ -334,12 +381,31 @@ drop _merge
 
 * Add income
 merge 1:1 HHID2020 using "raw/NEEMSIS2-occup_HH", keepusing(incomeagri_HH incomenonagri_HH annualincome_HH ///
-incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH)
+incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH nbworker_HH nbnonworker_HH nonworkersratio)
 drop _merge
 
 * Add remittances
 merge 1:1 HHID2020 using "raw/NEEMSIS2-transferts_HH", keepusing(remreceived_HH pension_HH)
 drop _merge 
+
+* Add head and HH characteristics
+merge 1:1 HHID2020 using "raw/NEEMSIS2-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
+drop _merge
+
+* Add debt
+preserve
+use"raw/NEEMSIS2-loans_mainloans_new", clear
+keep HHID2020 loanbalance
+collapse (sum) loanbalance, by(HHID2020)
+save"_temp", replace
+restore
+merge 1:1 HHID2020 using "_temp"
+drop _merge
+
+* Add covid
+merge 1:1 HHID2020 using "raw/NEEMSIS2-covid", keepusing(secondlockdownexposure)
+drop _merge
+rename secondlockdownexposure dummycovid
 
 * Add gold
 merge 1:1 HHID2020 using "raw/NEEMSIS2-gold_HH", keepusing(goldquantity_HH)
@@ -353,6 +419,14 @@ rename HHID2020 HHID
 
 * Year
 gen year=2020
+
+* Caste
+merge 1:1 HHID_panel year using "raw/JatisCastePanel"
+keep if _merge==3
+drop _merge
+rename jatisn jatis
+rename casten caste
+
 
 * Gold not pledge
 /*
@@ -419,7 +493,9 @@ rename vi area
 decode villageid, gen(vi)
 drop villageid
 rename vi villageid
-drop dummymarriage caste area
+drop area
+decode caste, gen(jatis)
+drop caste
 drop if villageid==""
 foreach x in house housetitle {
 decode `x', gen(`x'_str)
@@ -438,18 +514,34 @@ drop _merge
 destring assets_sizeownland, replace
 
 * Correction
-br expenses_food if HHID_panel=="MANAM33"
+*br expenses_food if HHID_panel=="MANAM33"
 replace expenses_food=260000 if HHID_panel=="MANAM33"
 replace expenses_total=expenses_educ+expenses_food+expenses_heal+expenses_cere if HHID_panel=="MANAM33"
 
 * Add income
 merge 1:1 HHID2026 using "raw/NEEMSIS3-occup_HH", keepusing(incomeagri_HH incomenonagri_HH annualincome_HH ///
-incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH)
+incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH nbworker_HH nbnonworker_HH nonworkersratio)
 drop _merge
 
 * Add remittances
 merge 1:1 HHID2026 using "raw/NEEMSIS3-transferts_HH", keepusing(remreceived_HH pension_HH)
 drop _merge 
+
+* Add head and HH characteristics
+merge 1:1 HHID2026 using "raw/NEEMSIS3-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
+drop _merge
+
+* Add debt
+/*
+preserve
+use"raw/NEEMSIS3-loans_mainloans_new", clear
+keep HHID2026 loanbalance
+collapse (sum) loanbalance, by(HHID2026)
+save"_temp", replace
+restore
+merge 1:1 HHID2026 using "_temp"
+drop _merge
+*/
 
 * Add gold
 merge 1:1 HHID2026 using "raw/NEEMSIS3-gold_HH", keepusing(goldquantity_HH)
@@ -529,19 +621,10 @@ order HHID_panel HHID year nbwave villageid
 drop area incomeagri_HH incomenonagri_HH
 order annualincome_HH incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH remreceived_HH pension_HH, after(villageid)
 order assets_total assets_ownland assets_housevalue assets_gold assets_goods assets_livestock savings_HH ownland assets_sizeownland goldquantity_HH house housetitle, after(pension_HH)
+order expenses_total expenses_educ expenses_food expenses_heal expenses_cere, after(housetitle)
+
 rename assets_sizeownland sizeownland
-
-* Quanti defalte and round
-global quanti ///
-annualincome_HH incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH remreceived_HH pension_HH assets_total assets_ownland assets_housevalue assets_gold assets_goods assets_livestock savings_HH expenses_educ expenses_total expenses_food expenses_heal expenses_cere
-
-foreach x in $quanti {
-replace `x'=`x'*(100/40) if year==2010
-replace `x'=`x'*(100/63.2) if year==2016
-replace `x'=`x'*(100/73.6) if year==2020
-replace `x'=round(`x',1)
-}
-
+order villageid, last
 
 * HH
 encode HHID_panel, gen(panelvar)
@@ -689,22 +772,212 @@ foreach x in educ food heal cere {
 g s_`x'=`x'*100/tot_expe
 }
 
+* Order
+order d_educ d_food d_heal d_cere s_educ s_food s_heal s_cere, after(cere)
 
-********** For 1,000 rupees
+
+
+
+* Quanti deflate and round
 global rupees ///
 tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio ///
 tot_weal land hous gold good live savi ///
-tot_expe educ food heal cere
+tot_expe educ food heal cere ///
+loanbalance
 
 foreach x in $rupees {
+replace `x'=`x'*(100/53.28) if year==2010
+replace `x'=`x'*(100/83.46) if year==2016
+replace `x'=`x'*(100/124.19) if year==2026
+replace `x'=round(`x',1)
 replace `x'=`x'/1000
-label var `x' "1k INR (2026)"
+label var `x' "1k INR (2021)"
 }
 
+* Précision label
+foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio tot_expe educ food heal cere {
+label var `x' "Annual - 1k INR (2021)"
+}
 
+* Monthly income per capita
+foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio {
+gen month_`x'_pc=(`x'*1000)/(12*HHsize)
+}
+
+* Daily income per capita in PPP
+foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio {
+gen day_`x'_pc_ppp=(`x'*1000)/(365*HHsize*19.77)
+}
+
+order month_tot_income_pc month_tot_labinc_pc month_agrise_pc month_agrica_pc month_casual_pc month_regula_pc month_selfem_pc month_mgnreg_pc month_remitt_pc month_pensio_pc day_tot_income_pc_ppp day_tot_labinc_pc_ppp day_agrise_pc_ppp day_agrica_pc_ppp day_casual_pc_ppp day_regula_pc_ppp day_selfem_pc_ppp day_mgnreg_pc_ppp day_remitt_pc_ppp day_pensio_pc_ppp, after(s_remitt)
+
+
+
+********** Caste en 2026
+label define caste 1"Dalits" 2"Middle castes" 3"Upper castes", replace
+
+* Moyenne
+bys HHID_panel: egen meancaste=mean(caste)
+
+* Verif
+ta caste meancaste if year!=2026
+ta meancaste if year==2026
+
+* Label
+label values meancaste caste
+ta meancaste
+
+* Clean
+drop caste
+rename meancaste caste
+
+* Pour les missings
+ta jatis if caste==.
+
+replace caste=1 if jatis=="Adi Dravidar" & caste==.
+replace caste=3 if jatis=="Maduliar" & caste==.
+replace caste=2 if jatis=="Padayachi" & caste==.
+replace caste=2 if jatis=="Vanniyar" & caste==.
+
+* Dalits
+gen dalit=.
+replace dalit=1 if caste==1
+replace dalit=0 if caste==2
+replace dalit=0 if caste==3
+ta dalit caste, m
+
+
+********** Missings
+mdesc 
+recode sizeownland goldquantity_HH dummymarriage loanbalance dummydemonetisation (.=0)
+
+*
+fre dummycovid
+rename dummycovid covidexp
+gen dummycovid=0
+replace dummycovid=1 if covidexp==3
+label define dummycovid 0"Before" 1"After"
+label values dummycovid dummycovid
+ta dummycovid covidexp, m
+ta dummycovid
+
+*
+mdesc if year==2010
+mdesc if year==2016
+mdesc if year==2020
+mdesc if year==2026
+
+*
 save "panel_v1", replace
 ****************************************
 * END
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+****************************************
+* Attrition
+****************************************
+use"panel_v1", clear
+
+keep HHID_panel year tot_income tot_weal tot_expe
+rename tot_income income
+rename tot_weal wealth
+rename tot_expe expenses
+
+reshape wide income wealth expenses, i(HHID_panel) j(year)
+
+gen attrition2010=0
+replace attrition2010=1 if income2010!=. & income2016==.
+replace attrition2010=. if income2010==.
+label define attrition2010 0"Recovered in 2016-2017" 1"Lost in 2016-2017"
+label values attrition2010 attrition2010
+
+gen attrition2016=0
+replace attrition2016=1 if income2016!=. & income2020==.
+replace attrition2016=. if income2016==.
+label define attrition2016 0"Recovered in 2020-2021" 1"Lost in 2020-2021"
+label values attrition2016 attrition2016
+
+gen attrition2020=0
+replace attrition2020=1 if income2020!=. & income2026==.
+replace attrition2020=. if income2020==.
+label define attrition2020 0"Recovered in 2026" 1"Lost in 2026"
+label values attrition2020 attrition2020
+
+* Income
+tabstat income2010, stat(n mean median) by(attrition2010)
+tabstat income2016, stat(n mean median) by(attrition2016)
+tabstat income2020, stat(n mean median) by(attrition2020)
+reg income2010 i.attrition2010
+reg income2016 i.attrition2016
+reg income2020 i.attrition2020
+
+* Assets
+tabstat wealth2010, stat(n mean median) by(attrition2010)
+tabstat wealth2016, stat(n mean median) by(attrition2016)
+tabstat wealth2020, stat(n mean median) by(attrition2020)
+reg wealth2010 i.attrition2010
+reg wealth2016 i.attrition2016
+reg wealth2020 i.attrition2020
+
+* Expenses
+tabstat expenses2010, stat(n mean median) by(attrition2010)
+tabstat expenses2016, stat(n mean median) by(attrition2016)
+tabstat expenses2020, stat(n mean median) by(attrition2020)
+reg expenses2010 i.attrition2010
+reg expenses2016 i.attrition2016
+reg expenses2020 i.attrition2020
+
+****************************************
+* END
+*/
+
+
+
+
+
+
+
+
+/*
+****************************************
+* Assets valuation
+****************************************
+use"panel_v1", clear
+
+********** Land
+tabstat land sizeownland if ownland==1, stat(n mean q) by(year)
+
+
+********** Gold
+tabstat gold goldquantity_HH, stat(n mean q) by(year)
+
+
+/*
+Le souci est que la terre et l'or ont pris de la valeur sans pour autant que la quantité augmente. Donc l'estimation de la richesse monétaire est délicate.
+
+En outre, des grosses bases de données ont déjà la richesse (en score, pas en roupies) et les dépenses, mais pas les revenus. Donc, dans l'idée du papier pour l'ouvrage de l'IRD, un papier centré sur le revenu est le plus intéressant (et le plus facile cf le souci des actifs).
+*/
+
+
+
+****************************************
+* END
+*/
+
+
 
 
 
