@@ -8,7 +8,8 @@ gl link = "inequalities"
 *Desc
 *-----
 *do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
-do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
+*cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
+cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
 *-------------------------
 
 

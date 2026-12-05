@@ -9,9 +9,8 @@ gl link = "inequalities"
 *-----
 *do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
 *do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
-cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
-*ssc install blindschemes, replace
-set scheme plotplain, perm
+*cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
+cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
 *-------------------------
 
 
@@ -86,8 +85,8 @@ gen head_maritalstatus=1
 * Add debt
 preserve
 use"raw/RUME-loans_mainloans_new", clear
-keep HHID2010 loanbalance
-collapse (sum) loanbalance, by(HHID2010)
+keep HHID2010 loanbalance imp1_debt_service
+collapse (sum) loanbalance imp1_debt_service, by(HHID2010)
 save"_temp", replace
 restore
 merge 1:1 HHID2010 using "_temp"
@@ -275,8 +274,8 @@ drop _merge
 * Add debt
 preserve
 use"raw/NEEMSIS1-loans_mainloans_new", clear
-keep HHID2016 loanbalance
-collapse (sum) loanbalance, by(HHID2016)
+keep HHID2016 loanbalance imp1_debt_service
+collapse (sum) loanbalance imp1_debt_service, by(HHID2016)
 save"_temp", replace
 restore
 merge 1:1 HHID2016 using "_temp"
@@ -395,8 +394,8 @@ drop _merge
 * Add debt
 preserve
 use"raw/NEEMSIS2-loans_mainloans_new", clear
-keep HHID2020 loanbalance
-collapse (sum) loanbalance, by(HHID2020)
+keep HHID2020 loanbalance imp1_debt_service
+collapse (sum) loanbalance imp1_debt_service, by(HHID2020)
 save"_temp", replace
 restore
 merge 1:1 HHID2020 using "_temp"
@@ -532,16 +531,15 @@ merge 1:1 HHID2026 using "raw/NEEMSIS3-family", keepusing(HHsize HH_count_child 
 drop _merge
 
 * Add debt
-/*
 preserve
 use"raw/NEEMSIS3-loans_mainloans_new", clear
-keep HHID2026 loanbalance
-collapse (sum) loanbalance, by(HHID2026)
+keep HHID2026 loanbalance imp1_debt_service
+collapse (sum) loanbalance imp1_debt_service, by(HHID2026)
 save"_temp", replace
 restore
 merge 1:1 HHID2026 using "_temp"
 drop _merge
-*/
+
 
 * Add gold
 merge 1:1 HHID2026 using "raw/NEEMSIS3-gold_HH", keepusing(goldquantity_HH)
@@ -783,7 +781,7 @@ global rupees ///
 tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio ///
 tot_weal land hous gold good live savi ///
 tot_expe educ food heal cere ///
-loanbalance
+loanbalance imp1_debt_service
 
 foreach x in $rupees {
 replace `x'=`x'*(100/53.28) if year==2010
@@ -849,7 +847,9 @@ ta dalit caste, m
 
 ********** Missings
 mdesc 
-recode sizeownland goldquantity_HH dummymarriage loanbalance dummydemonetisation (.=0)
+recode sizeownland goldquantity_HH dummymarriage loanbalance imp1_debt_service dummydemonetisation (.=0)
+rename imp1_debt_service debtservice
+
 
 *
 fre dummycovid
@@ -860,12 +860,25 @@ label define dummycovid 0"Before" 1"After"
 label values dummycovid dummycovid
 ta dummycovid covidexp, m
 ta dummycovid
+drop covidexp
 
 *
 mdesc if year==2010
 mdesc if year==2016
 mdesc if year==2020
 mdesc if year==2026
+
+*
+fre head_mocc_occupation
+recode head_mocc_occupation (.=0)
+fre head_mocc_occupation
+rename head_mocc_occupation head_occupation
+
+*
+fre head_edulevel
+recode head_edulevel (.=0)
+
+mdesc
 
 *
 save "panel_v1", replace
