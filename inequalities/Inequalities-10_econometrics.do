@@ -266,24 +266,11 @@ est store mlsem2
 
 
 
-****************************************
-* DiNardo
-****************************************
-use"econo_v1", clear
 
-dfl ownland hhsize, outcome(logincome)
-
-
-
-
-****************************************
-* END
-
-
-
-
-
-
+/*
+Je veux voir ce qui a le plus creusé les inégalités : 
+l'éducation, la caste..
+*/
 
 ****************************************
 * RIF
@@ -296,7 +283,7 @@ oaxaca_rif logincome ///
 hhsize hhchild sexratio ///
 head_age head_women head_educ2 head_educ3 head_educ4 ///
 dummymarriage ownland gold dalit ///
-,by(year) rif(gini)
+, by(year) rif(gini) noisily
 
 
 
@@ -307,18 +294,7 @@ dummymarriage ownland gold dalit ///
 
 
 
-****************************************
-* Chernozhukov, Victor, Iván Fernández-Val, Blaise Melly. 2013. Inference on Counterfactual Distributions. Econometrica 81(6):2205–2268.
-****************************************
-use"econo_v1", clear
 
-drop if year>2016
-cdist logincome hhsize hhchild sexratio, by(year) statistics(mean variance iqr(10 90) gini) islog vce(bootstrap, seed(1))
-cdist decomp, average
-
-
-****************************************
-* END
 
 
 

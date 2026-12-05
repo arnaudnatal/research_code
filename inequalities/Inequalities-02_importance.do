@@ -231,6 +231,7 @@ use"panel_v1", clear
 keep HHID_panel year month_tot_income_pc
 rename month_tot_income_pc income
 reshape wide income, i(HHID_panel) j(year)
+lorenz estimate income2010 income2016 income2020 income2026, gini
 lorenz estimate income2010 income2016 income2020 income2026, gini nose
 lorenz graph, overlay
 graph export "graph/lorenzgini.png", as(png) replace
@@ -375,4 +376,35 @@ ta poor_HH n, col nofreq
 
 ****************************************
 * END
+
+
+
+
+
+
+
+
+
+****************************************
+* CV by individual
+****************************************
+use"panel_v1", clear
+
+bys HHID_panel: gen n=_N
+keep if n==4
+drop n
+
+
+collapse (mean) mean_inc=month_tot_income_pc (sd) sd_inc=month_tot_income_pc, by(HHID_panel)
+gen cv_inc=sd_inc/mean_inc
+
+ta cv_inc
+
+graph box cv_inc
+
+
+****************************************
+* END
+
+
 

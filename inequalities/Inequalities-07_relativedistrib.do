@@ -18,6 +18,51 @@ cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
 
 
 
+
+
+****************************************
+* Density
+****************************************
+use"panel_v1", clear
+
+* Stat
+tabstat month_tot_income_pc day_tot_income_pc_ppp, stat(q p90 p95 p99 max)
+
+* Niveau
+twoway ///
+(kdensity month_tot_income_pc if year==2010 & month_tot_income_pc<20000) ///
+(kdensity month_tot_income_pc if year==2016 & month_tot_income_pc<20000) ///
+(kdensity month_tot_income_pc if year==2020 & month_tot_income_pc<20000) ///
+(kdensity month_tot_income_pc if year==2026 & month_tot_income_pc<20000) ///
+, legend(order(1 "2010" 2 "2016" 3 "2020" 4 "2026") col(4) pos(6))
+
+* PPP$
+twoway ///
+(kdensity day_tot_income_pc_ppp if year==2010 & day_tot_income_pc_ppp<30) ///
+(kdensity day_tot_income_pc_ppp if year==2016 & day_tot_income_pc_ppp<30) ///
+(kdensity day_tot_income_pc_ppp if year==2020 & day_tot_income_pc_ppp<30) ///
+(kdensity day_tot_income_pc_ppp if year==2026 & day_tot_income_pc_ppp<30) ///
+, legend(order(1 "2010" 2 "2016" 3 "2020" 4 "2026") col(4) pos(6))
+
+* Log
+gen lincome=log(month_tot_income_pc)
+twoway ///
+(kdensity lincome if year==2010) ///
+(kdensity lincome if year==2016) ///
+(kdensity lincome if year==2020) ///
+(kdensity lincome if year==2026) ///
+, legend(order(1 "2010" 2 "2016" 3 "2020" 4 "2026") col(4) pos(6))
+
+
+****************************************
+* END
+
+
+
+
+
+
+
 ****************************************
 * Relative distribution
 ****************************************
@@ -25,10 +70,6 @@ cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
 doi: 10.1177/1536867X211063147
 */
 use"panel_v1", clear
-
-keep HHID_panel year month_tot_income_pc dalit
-rename month_tot_income_pc income
-reshape wide income, i(HHID_panel) j(year)
 
 
 ********** Cumulative distribution function (CDF)
@@ -51,19 +92,29 @@ Si forme de S (au dessus puis en dessous) : détérioration dans le bas de la di
 Si forme de S inversé (en dessous puis au dessus) : amélioration dans le bas de la distribution et détérioration dans le haut. Profil compatible avec une compression des revenus et une réduction de leur dispersion.
 */
 
-reldist cdf income2016 income2010
+
+preserve
+keep if year==2010 | year==2016
+reldist cdf month_tot_income_pc, by(year)
 reldist graph, xtitle("Proportion of income 2010") ytitle("Proportion of income 2016") name(cdf1, replace) aspectratio(1.2)
+restore
 
-
-reldist cdf income2020 income2016
+preserve
+keep if year==2016 | year==2020
+reldist cdf month_tot_income_pc, by(year)
 reldist graph, xtitle("Proportion of income 2016") ytitle("Proportion of income 2020") name(cdf2, replace) aspectratio(1.2)
+restore
 
-
-reldist cdf income2026 income2020
+preserve
+keep if year==2020 | year==2026
+reldist cdf month_tot_income_pc, by(year)
 reldist graph, xtitle("Proportion of income 2020") ytitle("Proportion of income 2026") name(cdf3, replace) aspectratio(1.2)
+restore
 
 graph combine cdf1 cdf2 cdf3, col(3) name(cdf, replace)
 graph export "graph/cdf.png", as(png) replace
+
+
 
 ********** Probability distribution function (PDF)
 /*
@@ -114,53 +165,58 @@ graph combine overall location shape, imargin(zero) col (3)
 */
 
 
-
-********** Histogram
-/*
-Comme les PDF
-*/
 *** 2010 / 2016
+preserve
+keep if year==2010 | year==2016
 * Overall
-reldist pdf income2016 income2010, histogram
+reldist pdf month_tot_income_pc, by(year) histogram
 reldist graph, title("Overall") ylabel(0(.5)3) xtitle("Proportion of income 2010") ytitle("") noci name(overall, replace)
 * Location shift
-reldist pdf income2016 income2010, adjust(:shape, multiplicative) histogram
+reldist pdf month_tot_income_pc, by(year) adjust(:shape, multiplicative) histogram
 reldist graph, title("Location shift") ylabel(0(.5)3) xtitle("Proportion of income 2010") ytitle("") noci name(location, replace)
 * Shape shift
-reldist pdf income2016 income2010, adjust(location, multiplicative) histogram
+reldist pdf month_tot_income_pc, by(year) adjust(location, multiplicative) histogram
 reldist graph, title("Shape shift") ylabel(0(.5)3) xtitle("Proportion of income 2010") ytitle("") noci name(shape, replace)
 *
 graph combine overall location shape, imargin(zero) col(3) name(pdf1, replace)
+restore
 
 *** 2016 / 2020
+preserve
+keep if year==2016 | year==2020
 * Overall
-reldist pdf income2020 income2016, histogram
-reldist graph, title("Overall") ylabel(0(.5)2) xtitle("Proportion of income 2016") ytitle("") noci name(overall, replace)
+reldist pdf month_tot_income_pc, by(year) histogram
+reldist graph, title("Overall") ylabel(0(.5)3) xtitle("Proportion of income 2016") ytitle("") noci name(overall, replace)
 * Location shift
-reldist pdf income2020 income2016, adjust(:shape, multiplicative) histogram
-reldist graph, title("Location shift") ylabel(0(.5)2) xtitle("Proportion of income 2016") ytitle("") noci name(location, replace)
+reldist pdf month_tot_income_pc, by(year) adjust(:shape, multiplicative) histogram
+reldist graph, title("Location shift") ylabel(0(.5)3) xtitle("Proportion of income 2016") ytitle("") noci name(location, replace)
 * Shape shift
-reldist pdf income2020 income2016, adjust(location, multiplicative) histogram
-reldist graph, title("Shape shift") ylabel(0(.5)2) xtitle("Proportion of income 2016") ytitle("") noci name(shape, replace)
+reldist pdf month_tot_income_pc, by(year) adjust(location, multiplicative) histogram
+reldist graph, title("Shape shift") ylabel(0(.5)3) xtitle("Proportion of income 2016") ytitle("") noci name(shape, replace)
 *
 graph combine overall location shape, imargin(zero) col(3) name(pdf2, replace)
+restore
 
 *** 2020 / 2026
+preserve
+keep if year==2020 | year==2026
 * Overall
-reldist pdf income2026 income2020, histogram
-reldist graph, title("Overall") ylabel(0(.5)5) xtitle("Proportion of income 2020") ytitle("") noci name(overall, replace)
+reldist pdf month_tot_income_pc, by(year) histogram
+reldist graph, title("Overall") ylabel(0(.5)3) xtitle("Proportion of income 2020") ytitle("") noci name(overall, replace)
 * Location shift
-reldist pdf income2026 income2020, adjust(:shape, multiplicative) histogram
-reldist graph, title("Location shift") ylabel(0(.5)5) xtitle("Proportion of income 2020") ytitle("") noci name(location, replace)
+reldist pdf month_tot_income_pc, by(year) adjust(:shape, multiplicative) histogram
+reldist graph, title("Location shift") ylabel(0(.5)3) xtitle("Proportion of income 2020") ytitle("") noci name(location, replace)
 * Shape shift
-reldist pdf income2026 income2020, adjust(location, multiplicative) histogram
-reldist graph, title("Shape shift") ylabel(0(.5)5) xtitle("Proportion of income 2020") ytitle("") noci name(shape, replace)
+reldist pdf month_tot_income_pc, by(year) adjust(location, multiplicative) histogram
+reldist graph, title("Shape shift") ylabel(0(.5)3) xtitle("Proportion of income 2020") ytitle("") noci name(shape, replace)
 *
 graph combine overall location shape, imargin(zero) col(3) name(pdf3, replace)
+restore
 
 *** Combine
 graph combine pdf1 pdf2 pdf3, col(1) name(pdf, replace)
 graph export "graph/pdf.png", as(png) replace
+
 
 
 ********** MRP
@@ -168,20 +224,66 @@ graph export "graph/pdf.png", as(png) replace
 MRP = polarisation globale
 LRP = polarisation dans la moitiée inférieure
 URP = polarisation dans la moitée supérieure
-
+.
 −1		Concentration maximale autour de la médiane
 −0,5	Dépolarisation
 0		Absence de variation nette de polarisation selon l'indice
 +0,5	Polarisation positive
 +1		Polarisation maximale vers les extrémités
-
+.
 Donc : Plus l'indice est positif, plus les revenus s'éloignent du centre de la distribution de référence ajustée. Plus il est négatif, plus ils se concentrent autour de la médiane.
 
 */
 
-reldist mrp income2016 income2010, multiplicative
-reldist mrp income2020 income2016, multiplicative
-reldist mrp income2026 income2020, multiplicative
+*** 2010 / 2016
+preserve
+keep if year==2010 | year==2016
+reldist mrp month_tot_income_pc, by(year) multiplicative
+restore
+/*
+The results indicate that the 2016 distribution is indeed more polarized because the value of the MRP is positive, of substantial magnitude (the possible range of the MRP is between −1 and 1), and significantly different from 0. Furthermore, the breakup into polarization of the lower half (LRP) and the upper half (URP) of the distribution suggests that the degree of relative polarization is similar in both tails.
+*/
+
+*** 2016 / 2020
+preserve
+keep if year==2016 | year==2020
+reldist mrp month_tot_income_pc, by(year) multiplicative
+restore
+/*
+Rien
+*/
+
+*** 2020 / 2026
+preserve
+keep if year==2020 | year==2026
+reldist mrp month_tot_income_pc, by(year) multiplicative
+restore
+/*
+Depolarisation dans l'upper half of the distribution.
+*/
+
+
+
+********** Covariate balancing
+*** 2010 / 2016
+preserve
+keep if year==2010 | year==2016
+reldist hist head_edulevel, by(year) categorical
+reldist graph, noci xtitle(Proportion of income 2010) ytitle(Relative density)
+restore
+
+
+preserve
+keep if year==2010 | year==2016
+reldist pdf month_tot_income_pc, by(year) histogram ///
+balance(i.dalit i.ownland head_age i.head_sex i.head_edulevel HHsize)
+reldist graph, noci
+restore
+
+ ///
+head_age i.head_sex i.head_edulevel ///
+i.dummydemonetisation i.dummymarriage ///
+sexratio nonworkersratio)
 
 
 
@@ -199,6 +301,80 @@ reldist mrp income2026 income2020, multiplicative
 
 
 
+
+
+
+
+
+
+
+	
+****************************************
+* RIF test 2 
+****************************************
+use"panel_v1", clear
+
+
+xtset panelvar year
+foreach x in ownland goldquantity_HH month_tot_income_pc {
+gen lag_`x'=.
+replace lag_`x'=L6.`x' if year==2016
+replace lag_`x'=L4.`x' if year==2020
+replace lag_`x'=L6.`x' if year==2026
+order lag_`x', after(`x')
+}
+
+
+gen head_women=0
+replace head_women=1 if head_sex==2
+ta head_sex head_women, m
+drop head_sex
+
+*
+fre head_edulevel
+recode head_edulevel (5=3) (4=3)
+fre head_edulevel
+ta head_edulevel, gen(head_educ)
+drop head_edulevel
+drop head_educ1
+
+
+
+
+
+	
+foreach y in 2010 2016 2020 2026 {
+rifhdreg month_tot_income_pc HHsize HH_count_child sexratio ownland goldquantity_HH head_age dalit if year==`y', rif(gini)
+}
+
+
+
+keep if year==2016 | year==2020
+*
+egen rif_gini = rifvar(month_tot_income_pc), gini by(year)
+tabstat rif_gini, by(year) stat(mean sd n)
+
+bootstrap, reps(50) seed(123) cluster(panelvar) idcluster(bootid): ///
+oaxaca rif_gini HHsize HH_count_child sexratio ownland goldquantity_HH head_age dalit head_women head_educ2 head_educ3 head_educ4, by(year) weight(0) detail swap
+/*
+Difference : entre le Gini aux deux dates.
+*/
+
+
+*
+bootstrap, reps(50) seed(123) cluster(panelvar) idcluster(bootid): ///
+oaxaca_rif month_tot_income_pc HHsize HH_count_child sexratio ownland goldquantity_HH head_age dalit, by(year) rif(entropy(1)) weight(0) noisily
+
+
+
+* Growth incidence curve
+keep HHID_panel year month_tot_income_pc
+rename month_tot_income_pc income
+reshape wide income, j(year) i(HHID_panel)
+gicur income2016 income2020
+
+****************************************
+* END
 
 
 
@@ -237,8 +413,12 @@ reldist graph, xtitle("Proportion of debt 2010") ytitle("Proportion of debt 2016
 reldist cdf debt2020 debt2016
 reldist graph, xtitle("Proportion of debt 2016") ytitle("Proportion of debt 2020") name(cdf2, replace) aspectratio(1.2)
 
-graph combine cdf1 cdf2, col(2) name(cdf, replace)
+reldist cdf debt2026 debt2020
+reldist graph, xtitle("Proportion of debt 2020") ytitle("Proportion of debt 2026") name(cdf3, replace) aspectratio(1.2)
+
+graph combine cdf1 cdf2 cdf3, col(3) name(cdf, replace)
 graph export "graph/cdf_debt.png", as(png) replace
+
 
 ********** Probability distribution function (PDF)
 *** 2010 / 2016
@@ -267,8 +447,22 @@ reldist graph, title("Shape shift") ylabel(0(.5)2) xtitle("Proportion of debt 20
 *
 graph combine overall location shape, imargin(zero) col(3) name(pdf2, replace)
 
+*** 2020 / 2026
+* Overall
+reldist pdf debt2026 debt2020, histogram
+reldist graph, title("Overall") ylabel(0(.5)2) xtitle("Proportion of debt 2020") ytitle("") noci name(overall, replace)
+* Location shift
+reldist pdf debt2026 debt2020, adjust(:shape, multiplicative) histogram
+reldist graph, title("Location shift") ylabel(0(.5)2) xtitle("Proportion of debt 2020") ytitle("") noci name(location, replace)
+* Shape shift
+reldist pdf debt2026 debt2020, adjust(location, multiplicative) histogram
+reldist graph, title("Shape shift") ylabel(0(.5)2) xtitle("Proportion of debt 2020") ytitle("") noci name(shape, replace)
+
+*
+graph combine overall location shape, imargin(zero) col(3) name(pdf3, replace)
+
 *** Combine
-graph combine pdf1 pdf2, col(1) name(pdf, replace)
+graph combine pdf1 pdf2 pdf3, col(1) name(pdf, replace)
 graph export "graph/pdf_debt.png", as(png) replace
 
 
@@ -290,7 +484,7 @@ Donc : Plus l'indice est positif, plus les revenus s'éloignent du centre de la 
 
 reldist mrp debt2016 debt2010, multiplicative
 reldist mrp debt2020 debt2016, multiplicative
-
+reldist mrp debt2026 debt2020, multiplicative
 
 
 
