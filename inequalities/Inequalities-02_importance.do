@@ -129,6 +129,53 @@ drop med lqt uqt iqr mean l ls u us ls2 us2
 
 
 
+****************************************
+* Density
+****************************************
+use"panel_v1", clear
+
+*
+rename day_tot_income_pc_ppp income_ppp
+
+*
+tabstat income_ppp, stat(mean p50 p75 p90 p95 p99 max) by(time)
+
+*
+twoway ///
+(kdensity income_ppp if year==2010 & income_ppp<30, xline(3 4.2)) ///
+(kdensity income_ppp if year==2016 & income_ppp<30) ///
+(kdensity income_ppp if year==2020 & income_ppp<30) ///
+(kdensity income_ppp if year==2026 & income_ppp<30) ///
+, xtitle("Daily income per capita (PPP$)") xlabel(0(3)30) ///
+ytitle("Density") ///
+legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2026") pos(6) col(4)) ///
+note("{it:Note:} Poverty threshold at 3 PPP$ and 4.2 PPP$") ///
+name(density, replace)
+*
+graph export "graph/density.png", as(png) replace
+
+****************************************
+* END
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
