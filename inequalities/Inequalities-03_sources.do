@@ -293,6 +293,13 @@ keep if year==2010 | year==2016
 adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8)
 restore
 
+
+preserve
+keep if year==2010 | year==2016
+adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8) method(growth)
+restore
+
+
 *
 preserve
 keep if year==2016 | year==2020
@@ -323,3 +330,132 @@ descogini $wealth if year==2026
 ****************************************
 * END
 
+
+
+
+
+
+
+
+
+
+
+****************************************
+* Static
+****************************************
+import excel "stat.xlsx", sheet("dec_gini") firstrow clear
+dropmiss, force
+
+keep if stat=="percentchange"
+
+twoway ///
+(connected agrise year, yline(0)) ///
+(connected agricas year) ///
+(connected casual year) ///
+(connected regular year) ///
+(connected selfemp year) ///
+(connected mgnrega year) ///
+(connected remitt year) ///
+(connected pensions year), ///
+legend(order(1 "Agri self-emp" 2 "Agri casual" 3 "Casual" 4 "Regular" 5 "Self-emp" 6 "MGNREGA" 7 "Remittances" 8 "Pensions") pos(6) col(4)) ///
+name(decomp, replace)
+
+graph export "graph/ginidecompostatic.png", as(png) replace
+
+****************************************
+* END
+
+
+
+
+
+
+
+
+
+
+****************************************
+* Dynamic
+****************************************
+import excel "stat.xlsx", sheet("dec_gini_dyn") firstrow clear
+dropmiss, force
+
+rename agrise act1
+rename agricas act2
+rename casual act3
+rename regular act4
+rename selfemp act5
+rename mgnrega act6
+rename remitt act7
+rename pensions act8
+rename total act9
+
+reshape long act, i(period stat) j(n)
+label define n 1"Agri self-emp" 2"Agri casual" 3"Casual" 4"Regular" 5"Self-emp" 6"MGNREGA" 7"Remittances" 8"Pensions" 9"Total"
+label values n n 
+
+********** Gini
+* 2010 - 2016
+twoway (dropline act n if period=="2010-2016" & stat=="gini", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.02(.02).1) ///
+xtitle("") ytitle("Effect") ///
+title("2010 / 2016-17") name(g1, replace)
+
+* 2016 - 2020
+twoway (dropline act n if period=="2016-2020" & stat=="gini", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.03(.02).05) ///
+xtitle("") ytitle("Effect") ///
+title("2016-17 / 2020-21") name(g2, replace)
+
+* 2020 - 2026
+twoway (dropline act n if period=="2020-2026" & stat=="gini", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.09(.02).01) ///
+xtitle("") ytitle("Effect") ///
+title("2020-21 / 2026") name(g3, replace)
+
+* 2010 - 2026
+twoway (dropline act n if period=="2010-2026" & stat=="gini", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.01(.02).07) ///
+xtitle("") ytitle("Effect") ///
+title("2010 / 2026") name(g4, replace)
+
+*
+graph combine g1 g2 g3 g4, title("Gini evolution") name(combgini, replace) col(2)
+graph export "graph/gini_dyn.png", as(png) replace
+
+
+
+
+
+********** Theil
+* 2010 - 2016
+twoway (dropline act n if period=="2010-2016" & stat=="theil", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.04(.03).12) ///
+xtitle("") ytitle("Effect") ///
+title("2010 / 2016-17") name(g1, replace)
+
+* 2016 - 2020
+twoway (dropline act n if period=="2016-2020" & stat=="theil", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.07(.04).15) ///
+xtitle("") ytitle("Effect") ///
+title("2016-17 / 2020-21") name(g2, replace)
+
+* 2020 - 2026
+twoway (dropline act n if period=="2020-2026" & stat=="theil", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.16(.04).04) ///
+xtitle("") ytitle("Effect") ///
+title("2020-21 / 2026") name(g3, replace)
+
+* 2010 - 2026
+twoway (dropline act n if period=="2010-2026" & stat=="theil", yline(0)), ///
+xlabel(1(1)9,valuelabel angle(45)) ylabel(-.03(.03).09) ///
+xtitle("") ytitle("Effect") ///
+title("2010 / 2026") name(g4, replace)
+
+*
+graph combine g1 g2 g3 g4, title("Theil evolution") name(combgini, replace) col(2)
+graph export "graph/theil_dyn.png", as(png) replace
+
+
+****************************************
+* END

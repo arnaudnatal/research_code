@@ -343,6 +343,7 @@ ineqdeco income2026
 * Ineq
 ****************************************
 import excel "stat.xlsx", sheet("ineq") firstrow clear
+dropmiss, force
 
 * Gini
 twoway (connected gini year), ///
@@ -390,6 +391,23 @@ graph export "graph/index.png", as(png) replace
 
 ****************************************
 * END
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
