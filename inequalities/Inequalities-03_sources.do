@@ -279,15 +279,39 @@ le prix de l'or a explosé donc forcément..
 use"panel_v1", clear
 
 
-********** Monthly income pc
-global monthincome month_tot_income_pc month_agrise_pc month_agrica_pc month_casual_pc month_regula_pc month_selfem_pc month_mgnreg_pc month_remitt_pc month_pensio_pc
+********** Daily income pc
+global income day_tot_income_pc_ppp day_agrise_pc_ppp day_agrica_pc_ppp day_casual_pc_ppp day_regula_pc_ppp day_selfem_pc_ppp day_mgnreg_pc_ppp day_remitt_pc_ppp day_pensio_pc_ppp
 
-descogini $monthincome if year==2010
-descogini $monthincome if year==2016
-descogini $monthincome if year==2020
-descogini $monthincome if year==2026
+descogini $income if year==2010
+descogini $income if year==2016
+descogini $income if year==2020
+descogini $income if year==2026
 
+*
+preserve
+keep if year==2010 | year==2016
+adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8)
+restore
 
+*
+preserve
+keep if year==2016 | year==2020
+adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8)
+restore
+
+*
+preserve
+keep if year==2020 | year==2026
+adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8)
+restore
+
+*
+preserve
+keep if year==2010 | year==2026
+adecomp $income, by(year) indicator(gini theil) equation(c1+c2+c3+c4+c5+c6+c7+c8)
+restore
+
+/*
 ********** Wealth
 global wealth tot_weal land hous gold good live savi
 
@@ -295,6 +319,7 @@ descogini $wealth if year==2010
 descogini $wealth if year==2016
 descogini $wealth if year==2020
 descogini $wealth if year==2026
-
+*/
 ****************************************
 * END
+

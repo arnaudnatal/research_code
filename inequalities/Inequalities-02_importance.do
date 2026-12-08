@@ -31,10 +31,10 @@ cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
 use"panel_v1", clear
 
 *
-tabstat month_tot_income_pc, stat(p5 q p95 mean) by(time)
+tabstat day_tot_income_pc_ppp, stat(p5 q p95 mean) by(time)
 
 *
-local var month_tot_income_pc
+local var day_tot_income_pc_ppp
 local cat time
 *
 bys `cat': egen med=median(`var')
@@ -63,7 +63,7 @@ twoway ///
 , ///
 legend(off) ///
 ylabel(1/4, valuelabel angle(0) nogrid notick) ///
-xtitle("Monthly income per capita") xlabel() ///
+xtitle("Daily income per capita (PPP$)") xlabel() ///
 ytitle("") ///
 note("{it:Note:} Boxes represent the interquartile range (25th-75th percentiles), horizontal lines within boxes indicate medians," "and whiskers extend to the 5th and 95th percentiles. Crosses represent the means.", size(vsmall)) ///
 name(boxinc, replace)
@@ -71,7 +71,7 @@ drop med lqt uqt iqr mean l ls u us ls2 us2
 
 graph export "graph/boxplot.png", as(png) replace
 
-
+/*
 ********** Wealth
 use"panel_v1", clear
 
@@ -113,7 +113,7 @@ ytitle("") ///
 note("{it:Note:} Boxes represent the interquartile range (25th-75th percentiles), horizontal lines within boxes indicate medians," "and whiskers extend to the 5th and 95th percentiles. Crosses represent the means.", size(vsmall)) ///
 name(boxwea, replace)
 drop med lqt uqt iqr mean l ls u us ls2 us2
-
+*/
 
 ****************************************
 * END
@@ -215,6 +215,7 @@ xtitle("Decile of income") xlabel(1(1)10) ///
 legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(inc, replace)
 graph export "graph/decile.png", as(png) replace
 
+/*
 ***** Wealth
 use"panel_v1", clear
 
@@ -244,7 +245,7 @@ twoway ///
 ytitle("Percent") ylabel(0(5)55) ///
 xtitle("Decile of wealth") xlabel(1(1)10) ///
 legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(weal, replace)
-
+*/
 
 ****************************************
 * END
@@ -275,14 +276,18 @@ legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(w
 ***** Income
 use"panel_v1", clear
 
-keep HHID_panel year month_tot_income_pc
-rename month_tot_income_pc income
+keep HHID_panel year day_tot_income_pc_ppp
+rename day_tot_income_pc_ppp income
 reshape wide income, i(HHID_panel) j(year)
 lorenz estimate income2010 income2016 income2020 income2026, gini
 lorenz estimate income2010 income2016 income2020 income2026, gini nose
-lorenz graph, overlay
-graph export "graph/lorenzgini.png", as(png) replace
+lorenz graph, overlay ///
+xtitle("Population percentage") ytitle("Cumulative income proportion") ///
+legend(order(2 "2010" 3 "2016-17" 4 "2020-21" 5 "2026") col(4) pos(6))
+graph export "graph/lorenz.png", as(png) replace
 
+
+/*
 ***** Wealth
 use"panel_v1", clear
 
@@ -290,7 +295,7 @@ keep HHID_panel year tot_weal
 reshape wide tot_weal, i(HHID_panel) j(year)
 lorenz estimate tot_weal2010 tot_weal2016 tot_weal2020 tot_weal2026, gini
 lorenz graph, overlay
-
+*/
 ****************************************
 * END
 
@@ -311,8 +316,8 @@ lorenz graph, overlay
 ***** Income
 use"panel_v1", clear
 
-keep HHID_panel year month_tot_income_pc
-rename month_tot_income_pc income
+keep HHID_panel year day_tot_income_pc_ppp
+rename day_tot_income_pc_ppp income
 reshape wide income, i(HHID_panel) j(year)
 
 ineqdeco income2010
@@ -334,58 +339,57 @@ ineqdeco income2026
 
 
 
-
-
-
-
 ****************************************
-* Corr between measures
+* Ineq
 ****************************************
+import excel "stat.xlsx", sheet("ineq") firstrow clear
 
-********** 2010
-use"panel_v1", clear
-keep if year==2010
+* Gini
+twoway (connected gini year), ///
+ylabel(0(.1).6) ytitle("") ///
+xtitle("") title("Gini") name(gini, replace)
+
+* ge-1
+twoway (connected ge_1 year), ///
+ylabel(0(.3)1.5) ytitle("") ///
+xtitle("") title("GE(-1)") name(ge_1, replace)
+
+* ge0
+twoway (connected ge0 year), ///
+ylabel(0(.1).6) ytitle("") ///
+xtitle("") title("GE(0)") name(ge0, replace)
+
+* ge1
+twoway (connected ge1 year), ///
+ylabel(0(.1).6) ytitle("") ///
+xtitle("") title("GE(1)") name(ge1, replace)
+
+* ge2
+twoway (connected ge2 year), ///
+ylabel(0(.1).8) ytitle("") ///
+xtitle("") title("GE(2)") name(ge2, replace)
+
+* p90/p10
+twoway (connected p90p10 year), ///
+ylabel(0(2)10) ytitle("") ///
+xtitle("") title("p90/p10") name(p90p10, replace)
+
+* p90/p50
+twoway (connected p90p50 year), ///
+ylabel(0(.5)3) ytitle("") ///
+xtitle("") title("p90/p50") name(p90p50, replace)
+
+* p75/p25
+twoway (connected p75p25 year), ///
+ylabel(0(.5)3) ytitle("") ///
+xtitle("") title("p75/p25") name(p75p25, replace)
+
 *
-pwcorr month_tot_income_pc tot_weal, sig
-spearman month_tot_income_pc tot_weal, stats(rho p)
-
-
-********** 2016
-use"panel_v1", clear
-keep if year==2016
-*
-pwcorr month_tot_income_pc tot_weal, sig
-spearman month_tot_income_pc tot_weal, stats(rho p)
-
-********** 2020
-use"panel_v1", clear
-keep if year==2020
-*
-pwcorr month_tot_income_pc tot_weal, sig
-spearman month_tot_income_pc tot_weal, stats(rho p)
-
-********** 2026
-use"panel_v1", clear
-keep if year==2026
-*
-pwcorr month_tot_income_pc tot_weal, sig
-spearman month_tot_income_pc tot_weal, stats(rho p)
-
+graph combine gini ge_1 ge0 ge1 ge2, col(3)
+graph export "graph/index.png", as(png) replace
 
 ****************************************
 * END
-
-
-
-/*
-À partir des boxplots :
-- Hausse des inégalités de revenu
-- Baisse des inégalités de patrimoine
-
-Gini:
-- Revenu : hausse jusqu'en 2020 puis baisse
-- Patrimoine : hausse jusqu'en 2016 puis baisse
-*/
 
 
 

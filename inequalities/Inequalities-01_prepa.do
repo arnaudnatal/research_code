@@ -481,18 +481,28 @@ egen savings_indiv=rowtotal(savingsamount1 savingsamount2 savingsamount3)
 bysort HHID2026: egen savings_HH=sum(savings_indiv)
 
 * To keep
-keep HHID2026 HHID_panel villagearea villageid dummymarriage ownland ownland house housetitle savings_HH caste
+keep HHID2026 HHID_panel villagename dummymarriage ownland ownland house housetitle savings_HH caste
 fre house housetitle
 destring house housetitle, replace
 destring ownland, replace
 duplicates drop
-decode villagearea, gen(vi)
-drop villagearea
-rename vi area
-decode villageid, gen(vi)
-drop villageid
-rename vi villageid
-drop area
+
+* Clean
+rename villagename village
+ta village
+gen villageid=""
+replace villageid="ELA" if village=="Elanthalmpattu"
+replace villageid="GOV" if village=="Govulapuram"
+replace villageid="KOR" if village=="Korattore"
+replace villageid="KAR" if village=="Karumbur"
+replace villageid="KUV" if village=="Kuvagam"
+replace villageid="ORA" if village=="Oraiyure"
+replace villageid="SEM" if village=="Semakottai"
+replace villageid="MAN" if village=="Manapakkam"
+replace villageid="MANAM" if village=="Manamthavizhinthaputhur"
+replace villageid="NAT" if village=="Natham"
+drop village
+
 decode caste, gen(jatis)
 drop caste
 drop if villageid==""
