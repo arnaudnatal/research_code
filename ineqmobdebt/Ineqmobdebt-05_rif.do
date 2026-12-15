@@ -18,16 +18,10 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 use"panel_v1", clear
 
 * Rename
-drop land gold
 rename goldquantity_HH gold
-rename day_tot_income_pc_ppp income
+rename inc_tot income
 rename ownland land
-rename HHsize hhsize
-rename HH_count_child nbchild
 rename savi saving
-
-* Debt
-rename loanbalance debtbalance
 
 * Head sex
 gen head_women=0
@@ -69,37 +63,17 @@ replace head_nonmarried=1 if head_maritalstatus==3
 replace head_nonmarried=1 if head_maritalstatus==4
 ta head_maritalstatus head_nonmarried
 
-* House owner
-gen nohouseowner=.
-replace nohouseowner=0 if house==1
-replace nohouseowner=0 if house==2
-replace nohouseowner=0 if house==3
-replace nohouseowner=1 if house==4
-replace nohouseowner=0 if house==77
-ta house nohouseowner
-
 * Villageid
 ta villageid, gen(loc_)
 
 * Caste
 ta caste, gen(caste_)
 
-* Lag
-xtset panelvar year
-foreach x in land gold income debtbalance saving {
-gen lag_`x'=.
-replace lag_`x'=L6.`x' if year==2016
-replace lag_`x'=L4.`x' if year==2020
-replace lag_`x'=L6.`x' if year==2026
-order lag_`x', after(`x')
-}
-
 *
-keep panelvar time year nbwave income ///
-lag_land land lag_gold gold lag_income lag_debtbalance debtbalance lag_saving saving ///
+keep panelvar time year nbwave income balance dsr ///
 dummymarriage dummydemonetisation dummycovid ///
 head_agecat1 head_agecat2 head_agecat3 head_agecat4 head_agecat5 head_agecat6 head_women head_educ1 head_educ2 head_educ3 head_educ4 head_nonmarried ///
-nohouseowner nonworkersratio dependencyratio sexratio hhsize nbchild ///
+nonworkersratio dependencyratio sexratio hhsize nbchild ///
 loc_1 loc_2 loc_3 loc_4 loc_5 loc_6 loc_7 loc_8 loc_9 loc_10 ///
 caste_1 caste_2 caste_3
 
@@ -113,50 +87,6 @@ save"rif_analysis_v1", replace
 * END
 
 
-
-
-
-
-
-
-
-
-
-
-	
-
-/*
-****************************************
-* RIF cross section
-****************************************
-use"rif_analysis_v1", clear
-
-global head 
-global HH hhsize nbchild sexratio nonworkersratio caste_2 caste_3
-global shocks dummymarriage dummydemonetisation dummycovid
-global lagecon lag_land lag_gold lag_dsr lag_saving nohouseowner
-global econ land gold dsr saving nohouseowner
-global loc normalize(loc_1 loc_2 loc_3 loc_4 loc_5 loc_6 loc_7 loc_8 loc_9 loc_10)
-
-
-********** Gini	
-foreach y in 2010 2016 2020 2026 {
-rifhdreg income ///
-head_age head_agesq head_women head_nonmarried  ///
-if year==`y', ///
-rif(gini)
-}
-
-
-********** Theil	
-foreach y in 2010 2016 2020 2026 {
-rifhdreg income $HH $head $econ $shocks $loc if year==`y', rif(entropy(1))
-}
-
-
-****************************************
-* END
-*/
 
 
 
@@ -186,13 +116,12 @@ preserve
 keep if year==2010 | year==2016
 local name Gini_1016
 *
-bootstrap, reps(400) seed(123) cluster(panelvar) idcluster(bootid): ///
-oaxaca_rif income ///
+bootstrap, reps(50) seed(123) cluster(panelvar) idcluster(bootid): ///
+oaxaca_rif dsr ///
 hhsize nbchild sexratio nonworkersratio ///
 (Caste: normalize(caste_1 caste_2 caste_3)) ///
 (Age: normalize(head_agecat1 head_agecat2 head_agecat3 head_agecat4 head_agecat5 head_agecat6)) head_women head_nonmarried (Edu: normalize(head_educ1 head_educ2 head_educ3 head_educ4)) ///
-land gold saving ///
-debtbalance ///
+income ///
 (Village: normalize(loc_1 loc_2 loc_3 loc_4 loc_5 loc_6 loc_7 loc_8 loc_9 loc_10)) ///
 , by(year) rif(gini) swap relax
 *
