@@ -17,7 +17,9 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 ****************************************
 use"raw/RUME-loans_mainloans_new", clear
 
-keep HHID2010 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+drop if loanbalance2==.
+keep HHID2010 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven reason_cat
 
 rename imp1_interest_service interest_service
 rename imp1_debt_service debt_service
@@ -25,89 +27,415 @@ rename lender4 lender
 rename loanreasongiven reason
 rename loanbalance2 balance
 
+********** Number
+gen loan=1
+fre lender
+gen lender_wkp=1 if lender==1
+gen lender_rel=1 if lender==2
+gen lender_lab=1 if lender==3
+gen lender_paw=1 if lender==4
+gen lender_sho=1 if lender==5
+gen lender_mon=1 if lender==6
+gen lender_fri=1 if lender==7
+gen lender_mic=1 if lender==8
+gen lender_ban=1 if lender==9
+gen lender_nei=1 if lender==10
 
+fre reason
+gen reason_agr=1 if reason==1
+gen reason_fam=1 if reason==2
+gen reason_hea=1 if reason==3
+gen reason_rep=1 if reason==4
+gen reason_hou=1 if reason==5
+gen reason_inv=1 if reason==6
+gen reason_cer=1 if reason==7
+gen reason_mar=1 if reason==8
+gen reason_edu=1 if reason==9
+gen reason_rel=1 if reason==10
+gen reason_dea=1 if reason==11
+
+fre reason_cat
+gen reason_econ=1 if reason_cat==1
+gen reason_curr=1 if reason_cat==2
+gen reason_huma=1 if reason_cat==3
+gen reason_soci=1 if reason_cat==4
+gen reason_hous=1 if reason_cat==5
+
+********** Balance
+fre lender
 gen balancelender_wkp=balance if lender==1
-gen balancelender_wkp=balance if lender==2
-gen balancelender_wkp=balance if lender==3
-gen balancelender_wkp=balance if lender==4
-gen balancelender_wkp=balance if lender==5
-gen balancelender_wkp=balance if lender==6
-gen balancelender_wkp=balance if lender==7
-gen balancelender_wkp=balance if lender==8
-gen balancelender_wkp=balance if lender==9
-gen balancelender_wkp=balance if lender==10
+gen balancelender_rel=balance if lender==2
+gen balancelender_lab=balance if lender==3
+gen balancelender_paw=balance if lender==4
+gen balancelender_sho=balance if lender==5
+gen balancelender_mon=balance if lender==6
+gen balancelender_fri=balance if lender==7
+gen balancelender_mic=balance if lender==8
+gen balancelender_ban=balance if lender==9
+gen balancelender_nei=balance if lender==10
+
+fre reason
+gen balancereason_agr=balance if reason==1
+gen balancereason_fam=balance if reason==2
+gen balancereason_hea=balance if reason==3
+gen balancereason_rep=balance if reason==4
+gen balancereason_hou=balance if reason==5
+gen balancereason_inv=balance if reason==6
+gen balancereason_cer=balance if reason==7
+gen balancereason_mar=balance if reason==8
+gen balancereason_edu=balance if reason==9
+gen balancereason_rel=balance if reason==10
+gen balancereason_dea=balance if reason==11
+
+fre reason_cat
+gen balancereason_econ=balance if reason_cat==1
+gen balancereason_curr=balance if reason_cat==2
+gen balancereason_huma=balance if reason_cat==3
+gen balancereason_soci=balance if reason_cat==4
+gen balancereason_hous=balance if reason_cat==5
 
 
-forvalues i=1/11 {
-gen balancereason`i'=balance if reason==`i'
-}
-
-drop reason lender
-
-collapse (sum) balance debt_service interest_service lender1 lender2 lender3 lender4 lender5 lender6 lender7 lender8 lender9 lender10 reason1 reason2 reason3 reason4 reason5 reason6 reason7 reason8 reason9 reason10 reason11 balancelender1 balancelender2 balancelender3 balancelender4 balancelender5 balancelender6 balancelender7 balancelender8 balancelender9 balancelender10 balancereason1 balancereason2 balancereason3 balancereason4 balancereason5 balancereason6 balancereason7 balancereason8 balancereason9 balancereason10 balancereason11, by(HHID2010)
-
-*
-rename lender1 lender_wkp
-rename lender2 lender_rel
-rename lender3 lender_lab
-rename lender4 lender_paw
-rename lender5 lender_mon
-rename lender6 lender_fri
-rename lender7 lender_mic
-rename lender8 lender_ban
-rename lender9 lender_mic
-rename lender10 lender_ban
-
-rename balancelender1 balancelender_wkp
-rename balancelender2 balancelender_rel
-rename balancelender3 balancelender_lab
-rename balancelender4 balancelender_paw
-rename balancelender5 balancelender_mon
-rename balancelender6 balancelender_fri
-rename balancelender7 balancelender_mic
-rename balancelender8 balancelender_ban
-
-*
-rename reason1 reason_agr
-rename reason2 reason_fam
-rename reason3 reason_hea
-rename reason4 reason_rep
-rename reason5 reason_hou
-rename reason6 reason_inv
-rename reason7 reason_cer
-rename reason8 reason_mar
-rename reason9 reason_edu
-rename reason10 reason_rel
-rename reason11 reason_dea
-rename reason12 reason_nor
-rename reason13 reason_oth
-rename balancereason1 balancereason_agr
-rename balancereason2 balancereason_fam
-rename balancereason3 balancereason_hea
-rename balancereason4 balancereason_rep
-rename balancereason5 balancereason_hou
-rename balancereason6 balancereason_inv
-rename balancereason7 balancereason_cer
-rename balancereason8 balancereason_mar
-rename balancereason9 balancereason_edu
-rename balancereason10 balancereason_rel
-rename balancereason11 balancereason_dea
-rename balancereason12 balancereason_nor
-rename balancereason13 balancereason_oth
-
-
-
-
-
-
-
-
-
-
+***** Collapse
+collapse (sum) loan balance debt_service interest_service ///
+lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
+reason_agr reason_fam reason_hea reason_rep reason_hou reason_inv reason_cer reason_mar reason_edu reason_rel reason_dea ///
+reason_econ reason_curr reason_huma reason_soci reason_hous ///
+balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei ///
+balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea ///
+balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous ///
+, by(HHID2010)
 
 save"_tempdebt2010", replace
 ****************************************
 * END
+
+
+
+
+
+
+
+
+
+****************************************
+* Debt 2016
+****************************************
+use"raw/NEEMSIS1-loans_mainloans_new", clear
+
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+drop if loanbalance2==.
+fre loanreasongiven
+drop if loanreasongiven==12
+drop if loanreasongiven==77
+keep HHID2016 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven reason_cat
+
+rename imp1_interest_service interest_service
+rename imp1_debt_service debt_service
+rename lender4 lender
+rename loanreasongiven reason
+rename loanbalance2 balance
+
+********** Number
+gen loan=1
+fre lender
+gen lender_wkp=1 if lender==1
+gen lender_rel=1 if lender==2
+gen lender_lab=1 if lender==3
+gen lender_paw=1 if lender==4
+gen lender_sho=1 if lender==5
+gen lender_mon=1 if lender==6
+gen lender_fri=1 if lender==7
+gen lender_mic=1 if lender==8
+gen lender_ban=1 if lender==9
+gen lender_nei=1 if lender==10
+
+fre reason
+gen reason_agr=1 if reason==1
+gen reason_fam=1 if reason==2
+gen reason_hea=1 if reason==3
+gen reason_rep=1 if reason==4
+gen reason_hou=1 if reason==5
+gen reason_inv=1 if reason==6
+gen reason_cer=1 if reason==7
+gen reason_mar=1 if reason==8
+gen reason_edu=1 if reason==9
+gen reason_rel=1 if reason==10
+gen reason_dea=1 if reason==11
+
+fre reason_cat
+gen reason_econ=1 if reason_cat==1
+gen reason_curr=1 if reason_cat==2
+gen reason_huma=1 if reason_cat==3
+gen reason_soci=1 if reason_cat==4
+gen reason_hous=1 if reason_cat==5
+
+********** Balance
+fre lender
+gen balancelender_wkp=balance if lender==1
+gen balancelender_rel=balance if lender==2
+gen balancelender_lab=balance if lender==3
+gen balancelender_paw=balance if lender==4
+gen balancelender_sho=balance if lender==5
+gen balancelender_mon=balance if lender==6
+gen balancelender_fri=balance if lender==7
+gen balancelender_mic=balance if lender==8
+gen balancelender_ban=balance if lender==9
+gen balancelender_nei=balance if lender==10
+
+fre reason
+gen balancereason_agr=balance if reason==1
+gen balancereason_fam=balance if reason==2
+gen balancereason_hea=balance if reason==3
+gen balancereason_rep=balance if reason==4
+gen balancereason_hou=balance if reason==5
+gen balancereason_inv=balance if reason==6
+gen balancereason_cer=balance if reason==7
+gen balancereason_mar=balance if reason==8
+gen balancereason_edu=balance if reason==9
+gen balancereason_rel=balance if reason==10
+gen balancereason_dea=balance if reason==11
+
+fre reason_cat
+gen balancereason_econ=balance if reason_cat==1
+gen balancereason_curr=balance if reason_cat==2
+gen balancereason_huma=balance if reason_cat==3
+gen balancereason_soci=balance if reason_cat==4
+gen balancereason_hous=balance if reason_cat==5
+
+
+***** Collapse
+collapse (sum) loan balance debt_service interest_service ///
+lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
+reason_agr reason_fam reason_hea reason_rep reason_hou reason_inv reason_cer reason_mar reason_edu reason_rel reason_dea ///
+reason_econ reason_curr reason_huma reason_soci reason_hous ///
+balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei ///
+balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea ///
+balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous ///
+, by(HHID2016)
+
+save"_tempdebt2016", replace
+****************************************
+* END
+
+
+
+
+
+
+
+
+
+****************************************
+* Debt 2020
+****************************************
+use"raw/NEEMSIS2-loans_mainloans_new", clear
+
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+drop if loanbalance2==.
+fre loanreasongiven
+drop if loanreasongiven==12
+drop if loanreasongiven==77
+keep HHID2020 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven reason_cat
+
+rename imp1_interest_service interest_service
+rename imp1_debt_service debt_service
+rename lender4 lender
+rename loanreasongiven reason
+rename loanbalance2 balance
+
+********** Number
+gen loan=1
+fre lender
+gen lender_wkp=1 if lender==1
+gen lender_rel=1 if lender==2
+gen lender_lab=1 if lender==3
+gen lender_paw=1 if lender==4
+gen lender_sho=1 if lender==5
+gen lender_mon=1 if lender==6
+gen lender_fri=1 if lender==7
+gen lender_mic=1 if lender==8
+gen lender_ban=1 if lender==9
+gen lender_nei=1 if lender==10
+
+fre reason
+gen reason_agr=1 if reason==1
+gen reason_fam=1 if reason==2
+gen reason_hea=1 if reason==3
+gen reason_rep=1 if reason==4
+gen reason_hou=1 if reason==5
+gen reason_inv=1 if reason==6
+gen reason_cer=1 if reason==7
+gen reason_mar=1 if reason==8
+gen reason_edu=1 if reason==9
+gen reason_rel=1 if reason==10
+gen reason_dea=1 if reason==11
+
+fre reason_cat
+gen reason_econ=1 if reason_cat==1
+gen reason_curr=1 if reason_cat==2
+gen reason_huma=1 if reason_cat==3
+gen reason_soci=1 if reason_cat==4
+gen reason_hous=1 if reason_cat==5
+
+********** Balance
+fre lender
+gen balancelender_wkp=balance if lender==1
+gen balancelender_rel=balance if lender==2
+gen balancelender_lab=balance if lender==3
+gen balancelender_paw=balance if lender==4
+gen balancelender_sho=balance if lender==5
+gen balancelender_mon=balance if lender==6
+gen balancelender_fri=balance if lender==7
+gen balancelender_mic=balance if lender==8
+gen balancelender_ban=balance if lender==9
+gen balancelender_nei=balance if lender==10
+
+fre reason
+gen balancereason_agr=balance if reason==1
+gen balancereason_fam=balance if reason==2
+gen balancereason_hea=balance if reason==3
+gen balancereason_rep=balance if reason==4
+gen balancereason_hou=balance if reason==5
+gen balancereason_inv=balance if reason==6
+gen balancereason_cer=balance if reason==7
+gen balancereason_mar=balance if reason==8
+gen balancereason_edu=balance if reason==9
+gen balancereason_rel=balance if reason==10
+gen balancereason_dea=balance if reason==11
+
+fre reason_cat
+gen balancereason_econ=balance if reason_cat==1
+gen balancereason_curr=balance if reason_cat==2
+gen balancereason_huma=balance if reason_cat==3
+gen balancereason_soci=balance if reason_cat==4
+gen balancereason_hous=balance if reason_cat==5
+
+
+***** Collapse
+collapse (sum) loan balance debt_service interest_service ///
+lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
+reason_agr reason_fam reason_hea reason_rep reason_hou reason_inv reason_cer reason_mar reason_edu reason_rel reason_dea ///
+reason_econ reason_curr reason_huma reason_soci reason_hous ///
+balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei ///
+balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea ///
+balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous ///
+, by(HHID2020)
+
+save"_tempdebt2020", replace
+****************************************
+* END
+
+
+
+
+
+
+
+
+****************************************
+* Debt 2026
+****************************************
+use"raw/NEEMSIS3-loans_mainloans_new", clear
+
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+drop if loanbalance2==.
+fre loanreasongiven
+drop if loanreasongiven==12
+drop if loanreasongiven==77
+keep HHID2026 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven reason_cat
+
+rename imp1_interest_service interest_service
+rename imp1_debt_service debt_service
+rename lender4 lender
+rename loanreasongiven reason
+rename loanbalance2 balance
+
+********** Number
+gen loan=1
+fre lender
+gen lender_wkp=1 if lender==1
+gen lender_rel=1 if lender==2
+gen lender_lab=1 if lender==3
+gen lender_paw=1 if lender==4
+gen lender_sho=1 if lender==5
+gen lender_mon=1 if lender==6
+gen lender_fri=1 if lender==7
+gen lender_mic=1 if lender==8
+gen lender_ban=1 if lender==9
+gen lender_nei=1 if lender==10
+
+fre reason
+gen reason_agr=1 if reason==1
+gen reason_fam=1 if reason==2
+gen reason_hea=1 if reason==3
+gen reason_rep=1 if reason==4
+gen reason_hou=1 if reason==5
+gen reason_inv=1 if reason==6
+gen reason_cer=1 if reason==7
+gen reason_mar=1 if reason==8
+gen reason_edu=1 if reason==9
+gen reason_rel=1 if reason==10
+gen reason_dea=1 if reason==11
+
+fre reason_cat
+gen reason_econ=1 if reason_cat==1
+gen reason_curr=1 if reason_cat==2
+gen reason_huma=1 if reason_cat==3
+gen reason_soci=1 if reason_cat==4
+gen reason_hous=1 if reason_cat==5
+
+********** Balance
+fre lender
+gen balancelender_wkp=balance if lender==1
+gen balancelender_rel=balance if lender==2
+gen balancelender_lab=balance if lender==3
+gen balancelender_paw=balance if lender==4
+gen balancelender_sho=balance if lender==5
+gen balancelender_mon=balance if lender==6
+gen balancelender_fri=balance if lender==7
+gen balancelender_mic=balance if lender==8
+gen balancelender_ban=balance if lender==9
+gen balancelender_nei=balance if lender==10
+
+fre reason
+gen balancereason_agr=balance if reason==1
+gen balancereason_fam=balance if reason==2
+gen balancereason_hea=balance if reason==3
+gen balancereason_rep=balance if reason==4
+gen balancereason_hou=balance if reason==5
+gen balancereason_inv=balance if reason==6
+gen balancereason_cer=balance if reason==7
+gen balancereason_mar=balance if reason==8
+gen balancereason_edu=balance if reason==9
+gen balancereason_rel=balance if reason==10
+gen balancereason_dea=balance if reason==11
+
+fre reason_cat
+gen balancereason_econ=balance if reason_cat==1
+gen balancereason_curr=balance if reason_cat==2
+gen balancereason_huma=balance if reason_cat==3
+gen balancereason_soci=balance if reason_cat==4
+gen balancereason_hous=balance if reason_cat==5
+
+
+***** Collapse
+collapse (sum) loan balance debt_service interest_service ///
+lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
+reason_agr reason_fam reason_hea reason_rep reason_hou reason_inv reason_cer reason_mar reason_edu reason_rel reason_dea ///
+reason_econ reason_curr reason_huma reason_soci reason_hous ///
+balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei ///
+balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea ///
+balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous ///
+, by(HHID2026)
+
+save"_tempdebt2026", replace
+****************************************
+* END
+
+
+
+
+
 
 
 
@@ -162,6 +490,11 @@ count
 
 * Add assets and expenses
 merge 1:1 HHID2010 using "raw/RUME-assets", keepusing(assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+drop _merge
+
+* Add debt
+merge 1:1 HHID2010 using "_tempdebt2010"
+drop if _merge==2
 drop _merge
 
 * Add income
@@ -256,8 +589,12 @@ duplicates drop
 count
 
 * Add assets and expenses
-merge 1:1 HHID2016 using "raw/NEEMSIS1-assets", keepusing(expenses_total expenses_food expenses_educ expenses_heal expenses_cere ///
-assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+merge 1:1 HHID2016 using "raw/NEEMSIS1-assets", keepusing(assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+drop _merge
+
+* Add debt
+merge 1:1 HHID2016 using "_tempdebt2016"
+drop if _merge==2
 drop _merge
 
 * Add income
@@ -271,16 +608,6 @@ drop _merge
 
 * Add head and HH characteristics
 merge 1:1 HHID2016 using "raw/NEEMSIS1-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
-drop _merge
-
-* Add debt
-preserve
-use"raw/NEEMSIS1-loans_mainloans_new", clear
-keep HHID2016 loanbalance imp1_debt_service
-collapse (sum) loanbalance imp1_debt_service, by(HHID2016)
-save"_temp", replace
-restore
-merge 1:1 HHID2016 using "_temp"
 drop _merge
 
 * Gold
@@ -376,8 +703,12 @@ duplicates drop
 count
 
 * Add assets and expenses
-merge 1:1 HHID2020 using "raw/NEEMSIS2-assets", keepusing(expenses_total expenses_food expenses_educ expenses_heal expenses_cere ///
-assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+merge 1:1 HHID2020 using "raw/NEEMSIS2-assets", keepusing(assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+drop _merge
+
+* Add debt
+merge 1:1 HHID2020 using "_tempdebt2020"
+drop if _merge==2
 drop _merge
 
 * Add income
@@ -391,16 +722,6 @@ drop _merge
 
 * Add head and HH characteristics
 merge 1:1 HHID2020 using "raw/NEEMSIS2-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
-drop _merge
-
-* Add debt
-preserve
-use"raw/NEEMSIS2-loans_mainloans_new", clear
-keep HHID2020 loanbalance imp1_debt_service
-collapse (sum) loanbalance imp1_debt_service, by(HHID2020)
-save"_temp", replace
-restore
-merge 1:1 HHID2020 using "_temp"
 drop _merge
 
 * Add covid
@@ -427,16 +748,6 @@ keep if _merge==3
 drop _merge
 rename jatisn jatis
 rename casten caste
-
-
-* Gold not pledge
-/*
-gen test=assets_gold-(goldquantity_HH*2700)
-ta test
-drop test
-gen goldreadyamount=(goldquantity_HH-goldquantitypledge_HH)*2700
-tabstat assets_gold goldreadyamount, stat(n mean cv q)
-*/
 
 * Selection
 drop if HHID=="uuid:ff95bdde-6012-4cf6-b7e8-be866fbaa68b" & year==2020
@@ -519,15 +830,14 @@ duplicates drop
 count
 
 * Add assets and expenses
-merge 1:1 HHID2026 using "raw/NEEMSIS3-assets", keepusing(expenses_total expenses_food expenses_educ expenses_heal expenses_cere ///
-assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+merge 1:1 HHID2026 using "raw/NEEMSIS3-assets", keepusing(assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
 drop _merge
 destring assets_sizeownland, replace
 
-* Correction
-*br expenses_food if HHID_panel=="MANAM33"
-replace expenses_food=260000 if HHID_panel=="MANAM33"
-replace expenses_total=expenses_educ+expenses_food+expenses_heal+expenses_cere if HHID_panel=="MANAM33"
+* Add debt
+merge 1:1 HHID2026 using "_tempdebt2026"
+drop if _merge==2
+drop _merge
 
 * Add income
 merge 1:1 HHID2026 using "raw/NEEMSIS3-occup_HH", keepusing(incomeagri_HH incomenonagri_HH annualincome_HH ///
@@ -541,17 +851,6 @@ drop _merge
 * Add head and HH characteristics
 merge 1:1 HHID2026 using "raw/NEEMSIS3-family", keepusing(HHsize HH_count_child head_sex head_age head_maritalstatus head_mocc_occupation head_edulevel sexratio dependencyratio)
 drop _merge
-
-* Add debt
-preserve
-use"raw/NEEMSIS3-loans_mainloans_new", clear
-keep HHID2026 loanbalance imp1_debt_service
-collapse (sum) loanbalance imp1_debt_service, by(HHID2026)
-save"_temp", replace
-restore
-merge 1:1 HHID2026 using "_temp"
-drop _merge
-
 
 * Add gold
 merge 1:1 HHID2026 using "raw/NEEMSIS3-gold_HH", keepusing(goldquantity_HH)
@@ -631,7 +930,6 @@ order HHID_panel HHID year nbwave villageid
 drop area incomeagri_HH incomenonagri_HH
 order annualincome_HH incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH remreceived_HH pension_HH, after(villageid)
 order assets_total assets_ownland assets_housevalue assets_gold assets_goods assets_livestock savings_HH ownland assets_sizeownland goldquantity_HH house housetitle, after(pension_HH)
-order expenses_total expenses_educ expenses_food expenses_heal expenses_cere, after(housetitle)
 
 rename assets_sizeownland sizeownland
 order villageid, last
@@ -671,129 +969,39 @@ use"panel_v0", clear
 
 
 ********** Income
-* Rename
-rename annualincome_HH tot_labinc
-rename incagrise_HH agrise
-rename incagricasual_HH agrica
-rename incnonagricasual_HH casual
-rename incnonagriregnonquali_HH regnqu
-rename incnonagriregquali_HH regqua
-rename incnonagrise_HH selfem
-rename incnrega_HH mgnreg
-rename pension_HH pensio
-rename remreceived_HH remitt
+gen inc_agri=incagrise_HH+incagricasual_HH
+gen inc_nonagri=incnonagricasual_HH+incnonagriregnonquali_HH+incnonagriregquali_HH+incnonagrise_HH+incnrega_HH
+gen inc_other=remreceived_HH+pension_HH
 
-* Regular
-gen regula=regnqu+regqua
-order regula, before(selfem)
-drop regnqu regqua
+drop incagrise_HH incagricasual_HH incnonagricasual_HH incnonagriregnonquali_HH incnonagriregquali_HH incnonagrise_HH incnrega_HH remreceived_HH pension_HH annualincome_HH
 
-* Income
-gen tot_income=agrise+agrica+casual+regula+selfem+mgnreg+pensio+remitt
-order tot_income, before(tot_labinc)
-
-* Dummies occupation
-foreach x in agrise agrica casual regula selfem mgnreg pensio remitt {
-gen d_`x'=0
-}
-foreach x in agrise agrica casual regula selfem mgnreg pensio remitt {
-replace d_`x'=1 if `x'!=0 & `x'!=.
-}
-
-* Share
-foreach x in agrise agrica casual regula selfem mgnreg pensio remitt {
-gen s_`x'=`x'*100/tot_income
-}
-
-* Order
-order d_agrise d_agrica d_casual d_regula d_selfem d_mgnreg d_pensio d_remitt s_agrise s_agrica s_casual s_regula s_selfem s_mgnreg s_pensio s_remitt, after(pensio)
-
+gen inc_totlab=inc_agri+inc_nonagri
+gen inc_tot=inc_totlab+inc_other
 
 
 ********** Wealth
-* Rename
-rename savings_HH savi
-rename assets_ownland land
-rename assets_housevalue hous
-rename assets_livestock live
-rename assets_goods good
-rename assets_gold gold
-
 * Dummy ownland
 recode ownland (.=0)
 ta ownland year, col nofreq
 label define ownland 0"Own land: No" 1"Own land: Yes", replace
 label values ownland ownland
 
-* Housing
-replace hous=0 if house==4
+* 
+drop assets_ownland assets_housevalue assets_gold assets_goods assets_livestock house housetitle
 
-* Total
-drop assets_total
-foreach x in land hous gold good live savi {
-replace `x'=0 if `x'==.
-}
-gen tot_weal=land+hous+gold+good+live+savi
-order tot_weal, before(land)
-
-* Dummies
-foreach x in land hous gold good live savi {
-gen d_`x'=0
-}
-foreach x in land hous gold good live savi {
-replace d_`x'=1 if `x'!=0 & `x'!=.
+********** Debt
+* Share lenders
+foreach x in ///
+balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei ///
+balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea ///
+balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous ///
+{
+gen s_`x'=`x'*100/balance
 }
 
-* Share
-foreach x in land hous gold good live savi {
-g s_`x'=`x'*100/tot_weal
-}
-
-* Order
-order d_land d_hous d_gold d_good d_live d_savi s_land s_hous s_gold s_good s_live s_savi, after(savi)
-
-
-
-********** Expenses
-* Rename
-rename expenses_educ educ
-rename expenses_food food
-rename expenses_heal heal
-rename expenses_cere cere
-
-* Total
-drop expenses_total
-foreach x in educ food heal cere {
-replace `x'=0 if `x'==.
-}
-gen tot_expe=educ+food+heal+cere
-order tot_expe, before(educ)
-
-* Dummies
-foreach x in educ food heal cere {
-gen d_`x'=0
-}
-foreach x in educ food heal cere {
-replace d_`x'=1 if `x'!=0 & `x'!=.
-}
-
-* Share
-foreach x in educ food heal cere {
-g s_`x'=`x'*100/tot_expe
-}
-
-* Order
-order d_educ d_food d_heal d_cere s_educ s_food s_heal s_cere, after(cere)
-
-
-
-
-* Quanti deflate and round
+********** Quanti deflate and round
 global rupees ///
-tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio ///
-tot_weal land hous gold good live savi ///
-tot_expe educ food heal cere ///
-loanbalance imp1_debt_service
+assets_total savings_HH balance debt_service interest_service balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous inc_agri inc_nonagri inc_other inc_totlab inc_tot
 
 foreach x in $rupees {
 replace `x'=`x'*(100/53.28) if year==2010
@@ -803,24 +1011,6 @@ replace `x'=round(`x',1)
 replace `x'=`x'/1000
 label var `x' "1k INR (2021)"
 }
-
-* Précision label
-foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio tot_expe educ food heal cere {
-label var `x' "Annual - 1k INR (2021)"
-}
-
-* Monthly income per capita
-foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio {
-gen month_`x'_pc=(`x'*1000)/(12*HHsize)
-}
-
-* Daily income per capita in PPP
-foreach x in tot_income tot_labinc agrise agrica casual regula selfem mgnreg remitt pensio {
-gen day_`x'_pc_ppp=(`x'*1000)/(365*HHsize*19.77)
-}
-
-order month_tot_income_pc month_tot_labinc_pc month_agrise_pc month_agrica_pc month_casual_pc month_regula_pc month_selfem_pc month_mgnreg_pc month_remitt_pc month_pensio_pc day_tot_income_pc_ppp day_tot_labinc_pc_ppp day_agrise_pc_ppp day_agrica_pc_ppp day_casual_pc_ppp day_regula_pc_ppp day_selfem_pc_ppp day_mgnreg_pc_ppp day_remitt_pc_ppp day_pensio_pc_ppp, after(s_remitt)
-
 
 
 ********** Caste en 2026
@@ -859,9 +1049,8 @@ ta dalit caste, m
 
 ********** Missings
 mdesc 
-recode sizeownland goldquantity_HH dummymarriage loanbalance imp1_debt_service dummydemonetisation (.=0)
-rename imp1_debt_service debtservice
-
+recode sizeownland goldquantity_HH dummymarriage dummydemonetisation (.=0)
+recode loan balance debt_service interest_service lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei reason_agr reason_fam reason_hea reason_rep reason_hou reason_inv reason_cer reason_mar reason_edu reason_rel reason_dea reason_econ reason_curr reason_huma reason_soci reason_hous balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei balancereason_agr balancereason_fam balancereason_hea balancereason_rep balancereason_hou balancereason_inv balancereason_cer balancereason_mar balancereason_edu balancereason_rel balancereason_dea balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous s_balancelender_wkp s_balancelender_rel s_balancelender_lab s_balancelender_paw s_balancelender_sho s_balancelender_mon s_balancelender_fri s_balancelender_mic s_balancelender_ban s_balancelender_nei s_balancereason_agr s_balancereason_fam s_balancereason_hea s_balancereason_rep s_balancereason_hou s_balancereason_inv s_balancereason_cer s_balancereason_mar s_balancereason_edu s_balancereason_rel s_balancereason_dea s_balancereason_econ s_balancereason_curr s_balancereason_huma s_balancereason_soci s_balancereason_hous (.=0)
 
 *
 fre dummycovid
@@ -892,118 +1081,21 @@ recode head_edulevel (.=0)
 
 mdesc
 
+* Rename
+rename HHsize hhsize
+rename HH_count_child nbchild
+
+* Ratio
+gen dsr=debt_service*100/inc_tot
+gen isr=interest_service*100/inc_tot
+gen dar=balance*100/assets_total
+gen dir=balance*100/inc_tot
+
+tabstat dsr isr dar dir, stat(n mean q min max) by(year)
+
+
 *
 save "panel_v1", replace
 ****************************************
 * END
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-****************************************
-* Attrition
-****************************************
-use"panel_v1", clear
-
-keep HHID_panel year tot_income tot_weal tot_expe
-rename tot_income income
-rename tot_weal wealth
-rename tot_expe expenses
-
-reshape wide income wealth expenses, i(HHID_panel) j(year)
-
-gen attrition2010=0
-replace attrition2010=1 if income2010!=. & income2016==.
-replace attrition2010=. if income2010==.
-label define attrition2010 0"Recovered in 2016-2017" 1"Lost in 2016-2017"
-label values attrition2010 attrition2010
-
-gen attrition2016=0
-replace attrition2016=1 if income2016!=. & income2020==.
-replace attrition2016=. if income2016==.
-label define attrition2016 0"Recovered in 2020-2021" 1"Lost in 2020-2021"
-label values attrition2016 attrition2016
-
-gen attrition2020=0
-replace attrition2020=1 if income2020!=. & income2026==.
-replace attrition2020=. if income2020==.
-label define attrition2020 0"Recovered in 2026" 1"Lost in 2026"
-label values attrition2020 attrition2020
-
-* Income
-tabstat income2010, stat(n mean median) by(attrition2010)
-tabstat income2016, stat(n mean median) by(attrition2016)
-tabstat income2020, stat(n mean median) by(attrition2020)
-reg income2010 i.attrition2010
-reg income2016 i.attrition2016
-reg income2020 i.attrition2020
-
-* Assets
-tabstat wealth2010, stat(n mean median) by(attrition2010)
-tabstat wealth2016, stat(n mean median) by(attrition2016)
-tabstat wealth2020, stat(n mean median) by(attrition2020)
-reg wealth2010 i.attrition2010
-reg wealth2016 i.attrition2016
-reg wealth2020 i.attrition2020
-
-* Expenses
-tabstat expenses2010, stat(n mean median) by(attrition2010)
-tabstat expenses2016, stat(n mean median) by(attrition2016)
-tabstat expenses2020, stat(n mean median) by(attrition2020)
-reg expenses2010 i.attrition2010
-reg expenses2016 i.attrition2016
-reg expenses2020 i.attrition2020
-
-****************************************
-* END
-*/
-
-
-
-
-
-
-
-
-/*
-****************************************
-* Assets valuation
-****************************************
-use"panel_v1", clear
-
-********** Land
-tabstat land sizeownland if ownland==1, stat(n mean q) by(year)
-
-
-********** Gold
-tabstat gold goldquantity_HH, stat(n mean q) by(year)
-
-
-/*
-Le souci est que la terre et l'or ont pris de la valeur sans pour autant que la quantité augmente. Donc l'estimation de la richesse monétaire est délicate.
-
-En outre, des grosses bases de données ont déjà la richesse (en score, pas en roupies) et les dépenses, mais pas les revenus. Donc, dans l'idée du papier pour l'ouvrage de l'IRD, un papier centré sur le revenu est le plus intéressant (et le plus facile cf le souci des actifs).
-*/
-
-
-
-****************************************
-* END
-*/
-
-
-
-
-
 

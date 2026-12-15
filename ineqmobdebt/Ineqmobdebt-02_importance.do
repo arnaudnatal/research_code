@@ -22,15 +22,13 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 ****************************************
 * Box plot
 ****************************************
-
-********** Income
 use"panel_v1", clear
 
 *
-tabstat day_tot_income_pc_ppp, stat(p5 q p95 mean) by(time)
+tabstat dsr, stat(p5 q p95 mean) by(time)
 
 *
-local var day_tot_income_pc_ppp
+local var dsr
 local cat time
 *
 bys `cat': egen med=median(`var')
@@ -59,57 +57,13 @@ twoway ///
 , ///
 legend(off) ///
 ylabel(1/4, valuelabel angle(0) nogrid notick) ///
-xtitle("Daily income per capita (PPP$)") xlabel() ///
+xtitle("Debt service ratio (per cent)") xlabel() ///
 ytitle("") ///
 note("{it:Note:} Boxes represent the interquartile range (25th-75th percentiles), horizontal lines within boxes indicate medians," "and whiskers extend to the 5th and 95th percentiles. Crosses represent the means.", size(vsmall)) ///
 name(boxinc, replace)
 drop med lqt uqt iqr mean l ls u us ls2 us2
-
+*
 graph export "graph/boxplot.png", as(png) replace
-
-/*
-********** Wealth
-use"panel_v1", clear
-
-*
-tabstat tot_weal, stat(p5 q p95 mean) by(time)
-
-*
-local var tot_weal
-local cat time
-*
-bys `cat': egen med=median(`var')
-bys `cat': egen lqt=pctile(`var'), p(25)
-bys `cat': egen uqt=pctile(`var'), p(75)
-bys `cat': egen iqr=iqr(`var')
-bys `cat': egen mean = mean(`var')
-gen l=`var' if `var'>=lqt-1.5*iqr
-bys `cat': egen ls=min(l)
-gen u=`var' if `var'<=uqt+1.5*iqr
-bys `cat': egen us=max(u)
-bys `cat': egen ls2=pctile(`var'), p(5)
-bys `cat': egen us2=pctile(`var'), p(95)
-
-*
-bysort `cat': keep if _n==1
-*
-twoway ///
-(rbar med uqt `cat', horizontal fcolor(gs15) lcolor(gs4) barw(.2)) ///
-(rbar lqt med `cat', horizontal fcolor(gs15) lcolor(gs4) barw(.2)) ///
-(rspike ls2 lqt `cat', horizontal lcolor(gs4) lwidth(thin)) ///
-(rspike uqt us2 `cat', horizontal lcolor(gs4) lwidth(thin)) ///
-(rcap ls2 ls2 `cat', horizontal lcolor(gs4) lwidth(thin) msize(*1.5)) ///
-(rcap us2 us2 `cat', horizontal lcolor(gs4) lwidth(thin) msize(*1.5)) ///
-(scatter `cat' mean, msymbol(X) msize(*1) mcolor(black)) ///
-, ///
-legend(off) ///
-ylabel(1/4, valuelabel angle(0) nogrid notick) ///
-xtitle("Wealth") xlabel() ///
-ytitle("") ///
-note("{it:Note:} Boxes represent the interquartile range (25th-75th percentiles), horizontal lines within boxes indicate medians," "and whiskers extend to the 5th and 95th percentiles. Crosses represent the means.", size(vsmall)) ///
-name(boxwea, replace)
-drop med lqt uqt iqr mean l ls u us ls2 us2
-*/
 
 ****************************************
 * END
@@ -131,21 +85,17 @@ drop med lqt uqt iqr mean l ls u us ls2 us2
 use"panel_v1", clear
 
 *
-rename day_tot_income_pc_ppp income_ppp
-
-*
-tabstat income_ppp, stat(mean p50 p75 p90 p95 p99 max) by(time)
+tabstat dsr, stat(mean p50 p75 p90 p95 p99 max) by(time)
 
 *
 twoway ///
-(kdensity income_ppp if year==2010 & income_ppp<30, xline(3 4.2)) ///
-(kdensity income_ppp if year==2016 & income_ppp<30) ///
-(kdensity income_ppp if year==2020 & income_ppp<30) ///
-(kdensity income_ppp if year==2026 & income_ppp<30) ///
-, xtitle("Daily income per capita (PPP$)") xlabel(0(3)30) ///
+(kdensity dsr if year==2010 & dsr<140) ///
+(kdensity dsr if year==2016 & dsr<140) ///
+(kdensity dsr if year==2020 & dsr<140) ///
+(kdensity dsr if year==2026 & dsr<140) ///
+, xtitle("Debt service ratio (per cent)") xlabel(0(20)140) ///
 ytitle("Density") ///
 legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2026") pos(6) col(4)) ///
-note("{it:Note:} Poverty threshold at 3 PPP$ and 4.2 PPP$") ///
 name(density, replace)
 *
 graph export "graph/density.png", as(png) replace
@@ -179,11 +129,9 @@ graph export "graph/density.png", as(png) replace
 ****************************************
 * Decile
 ****************************************
-
-***** Income
 use"panel_v1", clear
 
-local var month_tot_income_pc
+local var balance
 
 *
 foreach i in 2010 2016 2020 2026 {
@@ -205,43 +153,11 @@ twoway ///
 (connected share group if year==2016) ///
 (connected share group if year==2020) ///
 (connected share group if year==2026) ///
-, title("Share of total income by decile") ///
-ytitle("Percent") ylabel(0(5)35) ///
-xtitle("Decile of income") xlabel(1(1)10) ///
+, title("Share of total balance by decile") ///
+ytitle("Percent") ylabel(0(5)45) ///
+xtitle("Decile of balance") xlabel(1(1)10) ///
 legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(inc, replace)
 graph export "graph/decile.png", as(png) replace
-
-/*
-***** Wealth
-use"panel_v1", clear
-
-local var tot_weal
-
-*
-foreach i in 2010 2016 2020 2026 {
-xtile `var'`i'=`var' if year==`i', n(10)
-}
-gen group=.
-foreach i in 2010 2016 2020 2026 {
-replace group=`var'`i' if year==`i'
-drop `var'`i' 
-}
-
-collapse (sum) `var', by(year group)
-bysort year: egen tot`var'=sum(`var')
-gen share=`var'*100/tot`var'
-drop `var' tot`var'
-
-twoway ///
-(connected share group if year==2010) ///
-(connected share group if year==2016) ///
-(connected share group if year==2020) ///
-(connected share group if year==2026) ///
-, title("Share of total wealth by decile") ///
-ytitle("Percent") ylabel(0(5)55) ///
-xtitle("Decile of wealth") xlabel(1(1)10) ///
-legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(weal, replace)
-*/
 
 ****************************************
 * END
@@ -268,30 +184,17 @@ legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2025-26") pos(6) col(4)) name(w
 ****************************************
 * Lorenz
 ****************************************
-
-***** Income
 use"panel_v1", clear
 
-keep HHID_panel year day_tot_income_pc_ppp
-rename day_tot_income_pc_ppp income
-reshape wide income, i(HHID_panel) j(year)
-lorenz estimate income2010 income2016 income2020 income2026, gini
-lorenz estimate income2010 income2016 income2020 income2026, gini nose
+keep HHID_panel year balance
+reshape wide balance, i(HHID_panel) j(year)
+lorenz estimate balance2010 balance2016 balance2020 balance2026, gini
+lorenz estimate balance2010 balance2016 balance2020 balance2026, gini nose
 lorenz graph, overlay ///
-xtitle("Population percentage") ytitle("Cumulative income proportion") ///
+xtitle("Population percentage") ytitle("Cumulative balance proportion") ///
 legend(order(2 "2010" 3 "2016-17" 4 "2020-21" 5 "2026") col(4) pos(6))
 graph export "graph/lorenz.png", as(png) replace
 
-
-/*
-***** Wealth
-use"panel_v1", clear
-
-keep HHID_panel year tot_weal
-reshape wide tot_weal, i(HHID_panel) j(year)
-lorenz estimate tot_weal2010 tot_weal2016 tot_weal2020 tot_weal2026, gini
-lorenz graph, overlay
-*/
 ****************************************
 * END
 
@@ -308,18 +211,15 @@ lorenz graph, overlay
 ****************************************
 * Theil, rapport iqr
 ****************************************
-
-***** Income
 use"panel_v1", clear
 
-keep HHID_panel year day_tot_income_pc_ppp
-rename day_tot_income_pc_ppp income
-reshape wide income, i(HHID_panel) j(year)
+keep HHID_panel year balance
+reshape wide balance, i(HHID_panel) j(year)
 
-ineqdeco income2010
-ineqdeco income2016
-ineqdeco income2020
-ineqdeco income2026
+ineqdeco balance2010
+ineqdeco balance2016
+ineqdeco balance2020
+ineqdeco balance2026
 
 
 ****************************************
@@ -348,37 +248,37 @@ xtitle("") title("Gini") name(gini, replace)
 
 * ge-1
 twoway (connected ge_1 year), ///
-ylabel(0(.3)1.5) ytitle("") ///
+ylabel(0(1)5) ytitle("") ///
 xtitle("") title("GE(-1)") name(ge_1, replace)
 
 * ge0
 twoway (connected ge0 year), ///
-ylabel(0(.1).6) ytitle("") ///
+ylabel(0(.1).7) ytitle("") ///
 xtitle("") title("GE(0)") name(ge0, replace)
 
 * ge1
 twoway (connected ge1 year), ///
-ylabel(0(.1).6) ytitle("") ///
+ylabel(0(.1).7) ytitle("") ///
 xtitle("") title("GE(1)") name(ge1, replace)
 
 * ge2
 twoway (connected ge2 year), ///
-ylabel(0(.1).8) ytitle("") ///
+ylabel(0(.2)2) ytitle("") ///
 xtitle("") title("GE(2)") name(ge2, replace)
 
 * p90/p10
 twoway (connected p90p10 year), ///
-ylabel(0(2)10) ytitle("") ///
+ylabel(0(5)30) ytitle("") ///
 xtitle("") title("p90/p10") name(p90p10, replace)
 
 * p90/p50
 twoway (connected p90p50 year), ///
-ylabel(0(.5)3) ytitle("") ///
+ylabel(0(.5)4) ytitle("") ///
 xtitle("") title("p90/p50") name(p90p50, replace)
 
 * p75/p25
 twoway (connected p75p25 year), ///
-ylabel(0(.5)3) ytitle("") ///
+ylabel(0(.5)5) ytitle("") ///
 xtitle("") title("p75/p25") name(p75p25, replace)
 
 *
@@ -409,47 +309,6 @@ graph export "graph/index.png", as(png) replace
 
 
 
-
-****************************************
-* Poverty
-****************************************
-use"panel_v1", clear
-
-* Variables
-gen extpoor=0
-replace extpoor=1 if day_tot_income_pc_ppp<3
-bys HHID_panel: egen extpoor_HH=sum(extpoor)
-
-gen poor=0
-replace poor=1 if day_tot_income_pc_ppp<4.2
-bys HHID_panel: egen poor_HH=sum(poor)
-
-bys HHID_panel: gen n=_N
-
-
-***** Taux de pauvreté
-ta extpoor year, col nofreq m
-ta poor year, col nofreq m
-
-
-***** Pauvre combien de fois ?
-keep HHID_panel extpoor_HH poor_HH n
-duplicates drop
-ta extpoor_HH n, col nofreq
-ta poor_HH n, col nofreq
-
-
-****************************************
-* END
-
-
-
-
-
-
-
-
-
 ****************************************
 * CV by individual
 ****************************************
@@ -460,12 +319,12 @@ keep if n==4
 drop n
 
 
-collapse (mean) mean_inc=month_tot_income_pc (sd) sd_inc=month_tot_income_pc, by(HHID_panel)
-gen cv_inc=sd_inc/mean_inc
+collapse (mean) mean_dsr=dsr (sd) sd_dsr=dsr, by(HHID_panel)
+gen cv_dsr=sd_dsr/mean_dsr
 
-ta cv_inc
+ta cv_dsr
 
-graph box cv_inc
+graph box cv_dsr
 
 
 ****************************************
