@@ -4,14 +4,111 @@ cls
 *arnaud.natal@u-bordeaux.fr
 *August 8, 2024
 *-----
-gl link = "inequalities"
-*Prepa HH
+gl link = "ineqmobdebt"
 *-----
-*do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
-*do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
-*cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
-cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
+do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 *-------------------------
+
+
+
+
+****************************************
+* Debt 2010
+****************************************
+use"raw/RUME-loans_mainloans_new", clear
+
+keep HHID2010 loanbalance2 imp1_debt_service imp1_interest_service lender4 loanreasongiven
+
+rename imp1_interest_service interest_service
+rename imp1_debt_service debt_service
+rename lender4 lender
+rename loanreasongiven reason
+rename loanbalance2 balance
+
+
+gen balancelender_wkp=balance if lender==1
+gen balancelender_wkp=balance if lender==2
+gen balancelender_wkp=balance if lender==3
+gen balancelender_wkp=balance if lender==4
+gen balancelender_wkp=balance if lender==5
+gen balancelender_wkp=balance if lender==6
+gen balancelender_wkp=balance if lender==7
+gen balancelender_wkp=balance if lender==8
+gen balancelender_wkp=balance if lender==9
+gen balancelender_wkp=balance if lender==10
+
+
+forvalues i=1/11 {
+gen balancereason`i'=balance if reason==`i'
+}
+
+drop reason lender
+
+collapse (sum) balance debt_service interest_service lender1 lender2 lender3 lender4 lender5 lender6 lender7 lender8 lender9 lender10 reason1 reason2 reason3 reason4 reason5 reason6 reason7 reason8 reason9 reason10 reason11 balancelender1 balancelender2 balancelender3 balancelender4 balancelender5 balancelender6 balancelender7 balancelender8 balancelender9 balancelender10 balancereason1 balancereason2 balancereason3 balancereason4 balancereason5 balancereason6 balancereason7 balancereason8 balancereason9 balancereason10 balancereason11, by(HHID2010)
+
+*
+rename lender1 lender_wkp
+rename lender2 lender_rel
+rename lender3 lender_lab
+rename lender4 lender_paw
+rename lender5 lender_mon
+rename lender6 lender_fri
+rename lender7 lender_mic
+rename lender8 lender_ban
+rename lender9 lender_mic
+rename lender10 lender_ban
+
+rename balancelender1 balancelender_wkp
+rename balancelender2 balancelender_rel
+rename balancelender3 balancelender_lab
+rename balancelender4 balancelender_paw
+rename balancelender5 balancelender_mon
+rename balancelender6 balancelender_fri
+rename balancelender7 balancelender_mic
+rename balancelender8 balancelender_ban
+
+*
+rename reason1 reason_agr
+rename reason2 reason_fam
+rename reason3 reason_hea
+rename reason4 reason_rep
+rename reason5 reason_hou
+rename reason6 reason_inv
+rename reason7 reason_cer
+rename reason8 reason_mar
+rename reason9 reason_edu
+rename reason10 reason_rel
+rename reason11 reason_dea
+rename reason12 reason_nor
+rename reason13 reason_oth
+rename balancereason1 balancereason_agr
+rename balancereason2 balancereason_fam
+rename balancereason3 balancereason_hea
+rename balancereason4 balancereason_rep
+rename balancereason5 balancereason_hou
+rename balancereason6 balancereason_inv
+rename balancereason7 balancereason_cer
+rename balancereason8 balancereason_mar
+rename balancereason9 balancereason_edu
+rename balancereason10 balancereason_rel
+rename balancereason11 balancereason_dea
+rename balancereason12 balancereason_nor
+rename balancereason13 balancereason_oth
+
+
+
+
+
+
+
+
+
+
+
+save"_tempdebt2010", replace
+****************************************
+* END
+
 
 
 
@@ -64,8 +161,7 @@ duplicates drop
 count
 
 * Add assets and expenses
-merge 1:1 HHID2010 using "raw/RUME-assets", keepusing(expenses_total expenses_food expenses_educ expenses_heal expenses_cere ///
-assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
+merge 1:1 HHID2010 using "raw/RUME-assets", keepusing(assets_sizeownland assets_housevalue assets_livestock assets_goods assets_ownland assets_gold assets_total)
 drop _merge
 
 * Add income
@@ -81,16 +177,6 @@ drop _merge
 merge 1:1 HHID2010 using "raw/RUME-family", keepusing(HHsize HH_count_child head_sex head_age head_mocc_occupation head_edulevel sexratio dependencyratio)
 drop _merge
 gen head_maritalstatus=1
-
-* Add debt
-preserve
-use"raw/RUME-loans_mainloans_new", clear
-keep HHID2010 loanbalance imp1_debt_service
-collapse (sum) loanbalance imp1_debt_service, by(HHID2010)
-save"_temp", replace
-restore
-merge 1:1 HHID2010 using "_temp"
-drop _merge
 
 * Gold
 merge 1:1 HHID2010 using "raw/RUME-gold_HH", keepusing(goldquantity_HH)
@@ -112,95 +198,11 @@ drop _merge
 rename jatisn jatis
 rename casten caste
 
-
-* Nouvelles estimations des biens de consommation durables en 2010
-/*
-rename assets_goods assets_goodsold
-rename assets_total assets_totalold
-rename assets_totalnoland assets_totalnolandold
-rename assets_totalnoprop assets_totalnopropold
-rename assets_total1000 assets_totalold1000
-rename assets_totalnoland1000 assets_totalnolandold1000
-rename assets_totalnoprop1000 assets_totalnopropold1000
-
-rename assets_goodsbis assets_goods
-rename assets_totalbis assets_total
-rename assets_totalnolandbis assets_totalnoland
-rename assets_totalnopropbis assets_totalnoprop
-rename assets_totalbis1000 assets_total1000
-rename assets_totalnolandbis1000 assets_totalnoland1000
-rename assets_totalnopropbis1000 assets_totalnoprop1000
-*/
-
-
 save"_temp_RUME", replace
 ****************************************
 * END
 
 
-
-
-
-
-
-
-
-
-
-
-
-/*
-****************************************
-* Estimation consumer good prices 2010
-****************************************
-
-* 2016-17
-use"raw/NEEMSIS1-HH", clear
-
-foreach x in car cookgas computer antenna bike fridge furniture tailormach phone landline DVD camera {
-gen `x'=(goodtotalamount_`x'/numbergoods_`x')*(100/158)
-}
-keep HHID2016 car cookgas computer antenna bike fridge furniture tailormach phone landline DVD camera
-duplicates drop
-rename HHID2016 HHID
-gen year=2016
-order HHID year, first
-
-save"_temp1", replace
-
-
-* 2020-21
-use"raw/NEEMSIS2-HH", clear
-
-foreach x in car cookgas computer antenna bike fridge furniture tailormach phone landline camera {
-gen `x'=(goodtotalamount_`x'/numbergoods_`x')*(100/184)
-}
-keep HHID2020 car cookgas computer antenna bike fridge furniture tailormach phone landline camera
-duplicates drop
-rename HHID2020 HHID
-gen year=2020
-order HHID year, first
-
-save"_temp2", replace
-
-* Pooled
-use"_temp1", clear
-
-append using "_temp2"
-ta year
-
-save"_temp3", replace
-
-
-* Stat
-use"_temp3", clear
-
-tabstat car cookgas computer antenna bike fridge furniture tailormach phone landline camera DVD, stat(n mean p50) by(year)
-
-
-****************************************
-* END
-*/
 
 
 

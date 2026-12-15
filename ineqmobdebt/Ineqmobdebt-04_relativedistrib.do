@@ -4,13 +4,9 @@ cls
 *arnaud.natal@u-bordeaux.fr
 *August 8, 2024
 *-----
-gl link = "inequalities"
-*Desc
+gl link = "ineqmobdebt"
 *-----
-*do "https://raw.githubusercontent.com/arnaudnatal/folderanalysis/main/$link.do"
-*do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\inequalities.do"
-*cd"C:\Users\anatal\Documents\Ongoing_Inequalities\Analysis"
-cd"C:\Users\Arnaud\Documents\MEGA\Research\Ongoing_Inequalities\Analysis"
+do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 *-------------------------
 
 
