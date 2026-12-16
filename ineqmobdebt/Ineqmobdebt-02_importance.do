@@ -15,6 +15,64 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 
 
 
+****************************************
+* Loans level
+****************************************
+use"loans_v1", clear
+
+cls
+* Lenders
+ta lender4 year
+ta lender4 year, col nofreq
+foreach y in 2010 2016 2020 2026 {
+tabstat loanamount if year==`y', stat(mean) by(lender4)
+}
+
+cls
+* Reason
+ta reason_cat year
+ta reason_cat year, col nofreq
+foreach y in 2010 2016 2020 2026 {
+tabstat loanamount if year==`y', stat(mean) by(reason_cat)
+}
+
+****************************************
+* END
+
+
+
+
+
+
+
+****************************************
+* Current over time
+****************************************
+use"panel_v1", clear
+
+*
+gen dummy_current=0
+replace dummy_current=1 if reason_curr!=. & reason_curr>0
+
+*
+bys HHID_panel: egen s_dummy_current=sum(dummy_current)
+
+*
+preserve
+keep HHID_panel s_dummy_current nbwave
+duplicates drop
+ta s_dummy_current nbwave
+ta s_dummy_current nbwave, col nofreq
+restore
+
+****************************************
+* END
+
+
+
+
+
+
 
 
 

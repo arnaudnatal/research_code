@@ -12,10 +12,322 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 
 
 
+
+
 ****************************************
-* Debt 2010
+* Debt level
+****************************************
+********** 2010
+use"raw/RUME-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep HHID2010 loanid loanreasongiven loanlender lender4 reason_cat loanbalance2 loanamount2 imp1_debt_service imp1_interest_service
+
+* Merging panel
+merge m:m HHID2010 using "raw/keypanel-HH_wide", keepusing(HHID_panel)
+drop if _merge==2
+drop _merge
+
+* To string
+tostring loanid, replace
+
+* Clean balance pawn broker
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+
+* Rename
+rename loanamount2 loanamount
+rename loanbalance2 loanbalance
+rename imp1_debt_service debt_service
+rename imp1_interest_service interest_service
+gen year=2010
+
+* Decode
+decode loanlender, gen(len)
+drop loanlender
+rename len loanlender
+decode loanreasongiven, gen(rea)
+drop loanreasongiven
+rename rea loanreasongiven
+
+* Order
+order HHID_panel HHID2010 loanid year loanamount loanbalance loanlender lender4 loanreasongiven reason_cat debt_service interest_service
+
+save"_temp2010", replace
+
+
+
+********** 2016
+use"raw/NEEMSIS1-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
+keep HHID2016 INDID2016 loanid loanreasongiven loanlender lender4 reason_cat loanbalance2 loanamount2 imp1_debt_service imp1_interest_service
+
+* Merging panel
+merge m:m HHID2016 using "raw/keypanel-HH_wide", keepusing(HHID_panel)
+drop if _merge==2
+drop _merge
+tostring INDID2016, replace
+merge m:m HHID2016 INDID2016 using "raw/keypanel-Indiv_wide", keepusing(INDID_panel)
+drop if _merge==2
+drop _merge
+
+* To string
+tostring loanid, replace
+
+* Clean balance pawn broker
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+
+* Rename
+rename loanamount2 loanamount
+rename loanbalance2 loanbalance
+rename imp1_debt_service debt_service
+rename imp1_interest_service interest_service
+gen year=2016
+
+* Decode
+decode loanlender, gen(len)
+drop loanlender
+rename len loanlender
+decode loanreasongiven, gen(rea)
+drop loanreasongiven
+rename rea loanreasongiven
+
+* Order
+order HHID_panel INDID_panel HHID2016 INDID2016 loanid year loanamount loanbalance loanlender lender4 loanreasongiven reason_cat debt_service interest_service
+
+save"_temp2016", replace
+
+
+
+********** 2020
+use"raw/NEEMSIS2-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
+keep HHID2020 INDID2020 loanid loanreasongiven loanlender lender4 reason_cat loanbalance2 loanamount2 imp1_debt_service imp1_interest_service
+
+* Merging panel
+merge m:m HHID2020 using "raw/keypanel-HH_wide", keepusing(HHID_panel)
+drop if _merge==2
+drop _merge
+tostring INDID2020, replace
+merge m:m HHID2020 INDID2020 using "raw/keypanel-Indiv_wide", keepusing(INDID_panel)
+drop if _merge==2
+drop _merge
+
+* To string
+tostring loanid, replace
+
+* Clean balance pawn broker
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+
+* Rename
+rename loanamount2 loanamount
+rename loanbalance2 loanbalance
+rename imp1_debt_service debt_service
+rename imp1_interest_service interest_service
+gen year=2020
+
+* Decode
+decode loanlender, gen(len)
+drop loanlender
+rename len loanlender
+decode loanreasongiven, gen(rea)
+drop loanreasongiven
+rename rea loanreasongiven
+
+* Order
+order HHID_panel INDID_panel HHID2020 INDID2020 loanid year loanamount loanbalance loanlender lender4 loanreasongiven reason_cat debt_service interest_service
+
+* HH selection
+drop if HHID2020=="uuid:ff95bdde-6012-4cf6-b7e8-be866fbaa68b"
+drop if HHID_panel=="GOV66"  
+drop if HHID_panel=="KUV66"
+drop if HHID_panel=="GOV64"
+drop if HHID_panel=="GOV67"
+drop if HHID_panel=="KUV67"
+drop if HHID_panel=="GOV65"
+
+save"_temp2020", replace
+
+
+
+********** 2026
+use"raw/NEEMSIS3-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
+keep HHID2026 INDID2026 loanid loanreasongiven loanlender lender4 reason_cat loanbalance2 loanamount2 imp1_debt_service imp1_interest_service
+
+* Merging panel
+merge m:m HHID2026 INDID2026 using "raw/NEEMSIS3-HH", keepusing(HHID_panel INDID_panel)
+keep if _merge==3
+drop _merge
+
+* To string
+tostring loanid, replace
+
+* Clean balance pawn broker
+replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
+
+* Rename
+rename loanamount2 loanamount
+rename loanbalance2 loanbalance
+rename imp1_debt_service debt_service
+rename imp1_interest_service interest_service
+gen year=2026
+
+* Decode
+decode loanlender, gen(len)
+drop loanlender
+rename len loanlender
+decode loanreasongiven, gen(rea)
+drop loanreasongiven
+rename rea loanreasongiven
+
+* Order
+order HHID_panel INDID_panel HHID2026 INDID2026 loanid year loanamount loanbalance loanlender lender4 loanreasongiven reason_cat debt_service interest_service
+
+save"_temp2026", replace
+
+
+
+********** Append
+use"_temp2010", clear
+
+append using "_temp2016"
+append using "_temp2020"
+append using "_temp2026"
+
+ta year
+
+order HHID_panel INDID_panel year loanid
+drop HHID2010 HHID2016 INDID2016 HHID2020 INDID2020 HHID2026 INDID2026
+
+*
+gen len=.
+order len, after(loanlender)
+replace len=1 if loanlender=="WKP"
+replace len=2 if loanlender=="Relatives"
+replace len=3 if loanlender=="Employer"
+replace len=4 if loanlender=="Maistry"
+replace len=5 if loanlender=="Colleague"
+replace len=6 if loanlender=="Pawn Broker"
+replace len=6 if loanlender=="Pawn broker"
+replace len=7 if loanlender=="Shop keeper"
+replace len=8 if loanlender=="Finance (moneylenders)"
+replace len=8 if loanlender=="Finance"
+replace len=9 if loanlender=="Friends"
+replace len=10 if loanlender=="SHG"
+replace len=11 if loanlender=="Banks"
+replace len=12 if loanlender=="Coop bank"
+replace len=13 if loanlender=="Sugar mill loan"
+replace len=13 if loanlender=="Sugar mills loan"
+replace len=14 if loanlender=="Group finance"
+replace len=15 if loanlender=="Thandal"
+ta loanlender if len==.
+drop loanlender
+rename len loanlender
+label define loanlender ///
+1"WKP" 2"Relatives" 3"Employer" 4"Maistry" 5"Colleague" ///
+6"Pawn broker" 7"Shop keeper" 8"Finance (moneylenders)" 9"Friends" 10"SHG" ///
+11"Banks" 12"Coop bank" 13"Sugar mill loan" 14"Group finance" 15"Thandal", replace
+label values loanlender loanlender
+
+*
+gen rea=.
+order rea, after(loanreasongiven)
+replace rea=1 if loanreasongiven=="Agriculture"
+replace rea=2 if loanreasongiven=="Family"
+replace rea=2 if loanreasongiven=="Family expenses"
+replace rea=3 if loanreasongiven=="Health"
+replace rea=3 if loanreasongiven=="Health expenses"
+replace rea=4 if loanreasongiven=="Repay previous loan"
+replace rea=5 if loanreasongiven=="House expenses"
+replace rea=6 if loanreasongiven=="Investment"
+replace rea=7 if loanreasongiven=="Ceremonies"
+replace rea=8 if loanreasongiven=="Marriage"
+replace rea=9 if loanreasongiven=="Education"
+replace rea=10 if loanreasongiven=="Relatives"
+replace rea=11 if loanreasongiven=="Death"
+replace rea=12 if loanreasongiven=="No reason"
+replace rea=77 if loanreasongiven=="Other"
+ta loanreasongiven if rea==.
+drop loanreasongiven
+rename rea loanreasongiven
+label define loanreasongiven ///
+1"Agriculture" 2"Family" 3"Health" 4"Repay" 5"House" ///
+6"Investment" 7"Ceremonies" 8"Marriage" 9"Education" 10"Relatives" ///
+11"Death" 12"No reason" 77"Other", replace
+label values loanreasongiven loanreasongiven
+
+save "loans_v0", replace
+
+
+
+********** Deflate + Time
+use"loans_v0", clear
+
+* Time
+gen time=.
+replace time=1 if year==2010
+replace time=2 if year==2016
+replace time=3 if year==2020
+replace time=4 if year==2026
+label define time 1"2010" 2"2016-17" 3"2020-21" 4"2025-26"
+label values time time
+order time, after(year)
+
+
+* Deflate
+foreach x in loanamount loanbalance debt_service interest_service {
+replace `x'=`x'*(100/53.28) if year==2010
+replace `x'=`x'*(100/83.46) if year==2016
+replace `x'=`x'*(100/124.19) if year==2026
+replace `x'=round(`x',1)
+}
+
+ta year
+
+tabstat loanamount loanbalance if lender4==4, stat(n mean q)
+
+save "loans_v1", replace
+
+****************************************
+* END
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+****************************************
+* Debt 2010 HH
 ****************************************
 use"raw/RUME-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
 
 replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
 drop if loanbalance2==.
@@ -94,7 +406,7 @@ gen balancereason_huma=balance if reason_cat==3
 gen balancereason_soci=balance if reason_cat==4
 gen balancereason_hous=balance if reason_cat==5
 
-
+count
 ***** Collapse
 collapse (sum) loan balance debt_service interest_service ///
 lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
@@ -118,9 +430,13 @@ save"_tempdebt2010", replace
 
 
 ****************************************
-* Debt 2016
+* Debt 2016 HH
 ****************************************
 use"raw/NEEMSIS1-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
 
 replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
 drop if loanbalance2==.
@@ -202,7 +518,7 @@ gen balancereason_huma=balance if reason_cat==3
 gen balancereason_soci=balance if reason_cat==4
 gen balancereason_hous=balance if reason_cat==5
 
-
+count
 ***** Collapse
 collapse (sum) loan balance debt_service interest_service ///
 lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
@@ -226,9 +542,13 @@ save"_tempdebt2016", replace
 
 
 ****************************************
-* Debt 2020
+* Debt 2020 HH
 ****************************************
 use"raw/NEEMSIS2-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
 
 replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
 drop if loanbalance2==.
@@ -310,7 +630,7 @@ gen balancereason_huma=balance if reason_cat==3
 gen balancereason_soci=balance if reason_cat==4
 gen balancereason_hous=balance if reason_cat==5
 
-
+count
 ***** Collapse
 collapse (sum) loan balance debt_service interest_service ///
 lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
@@ -333,9 +653,13 @@ save"_tempdebt2020", replace
 
 
 ****************************************
-* Debt 2026
+* Debt 2026 HH
 ****************************************
 use"raw/NEEMSIS3-loans_mainloans_new", clear
+
+* Selection
+drop if loansettled==1
+keep if loan_database=="FINANCE" | loan_database=="GOLD"
 
 replace loanbalance2=loanamount2 if loanbalance2==. & lender4==4
 drop if loanbalance2==.
@@ -417,7 +741,7 @@ gen balancereason_huma=balance if reason_cat==3
 gen balancereason_soci=balance if reason_cat==4
 gen balancereason_hous=balance if reason_cat==5
 
-
+count
 ***** Collapse
 collapse (sum) loan balance debt_service interest_service ///
 lender_wkp lender_rel lender_lab lender_paw lender_sho lender_mon lender_fri lender_mic lender_ban lender_nei ///
