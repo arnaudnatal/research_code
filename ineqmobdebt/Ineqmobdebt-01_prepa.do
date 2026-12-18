@@ -11,7 +11,9 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 
 
 
-
+/*
+Faire l'évolution des portefeuilles moyen, par terciles d'actifs, de revenu, etc.
+*/
 
 
 ****************************************

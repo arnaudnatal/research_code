@@ -71,7 +71,7 @@ sort cluster HHID_panel year
 
 * Graph with each HH
 set graph off
-forvalues i=1/3 {
+forvalues i=1/5 {
 preserve
 keep if cluster==`i'
 twoway ///
@@ -87,7 +87,7 @@ restore
 }
 
 set graph on
-graph combine clust1 clust2 clust3, col(2) name(dsr, replace)
+graph combine clust1 clust2 clust3 clust4 clust5, col(2) name(dsr, replace)
 graph export "graph/trends.png", as(png) replace
 
 keep HHID_panel cluster

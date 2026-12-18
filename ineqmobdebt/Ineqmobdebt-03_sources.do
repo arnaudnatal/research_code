@@ -19,13 +19,13 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 use"panel_v1", clear
 
 * Montant
-tabstat balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei, stat(mean p50) by(year)
+tabstat balancelender_wkp balancelender_rel balancelender_lab balancelender_paw balancelender_sho balancelender_mon balancelender_fri balancelender_mic balancelender_ban balancelender_nei, stat(mean) by(year)
 /*
 pawnbroker microcredit bank
 */
 
 * Part dans l'outstanding
-tabstat s_balancelender_wkp s_balancelender_rel s_balancelender_lab s_balancelender_paw s_balancelender_sho s_balancelender_mon s_balancelender_fri s_balancelender_mic s_balancelender_ban s_balancelender_nei, stat(mean p50) by(year)
+tabstat s_balancelender_wkp s_balancelender_rel s_balancelender_lab s_balancelender_paw s_balancelender_sho s_balancelender_mon s_balancelender_fri s_balancelender_mic s_balancelender_ban s_balancelender_nei, stat(mean) by(year)
 /*
 pawnbroker bank
 */
@@ -43,11 +43,52 @@ pawnbroker bank
 ****************************************
 use"panel_v1", clear
 
-* Montant
-tabstat balancereason_econ balancereason_curr balancereason_huma balancereason_soci balancereason_hous, stat(mean p50) by(year)
+
+* Selection
+keep HHID_panel time s_balancereason_econ s_balancereason_curr s_balancereason_huma s_balancereason_soci s_balancereason_hous ///
+assets_total inc_tot dsr
+
+* Rename
+rename s_balancereason_econ econ
+rename s_balancereason_curr curr
+rename s_balancereason_huma huma
+rename s_balancereason_soci soci
+rename s_balancereason_hous hous
+rename assets_total wealth
+rename inc_tot income
+
+* Gen tercile of wealth and income
+foreach x in wealth income dsr {
+forvalues i=1/4 {
+xtile ter_`x'`i'=`x' if time==`i', n(3)
+}
+gen t_`x'=.
+replace t_`x'=ter_`x'1 if time==1
+replace t_`x'=ter_`x'2 if time==2
+replace t_`x'=ter_`x'3 if time==3
+replace t_`x'=ter_`x'4 if time==4
+}
+drop ter_*
 
 * Part dans l'outstanding
-tabstat s_balancereason_econ s_balancereason_curr s_balancereason_huma s_balancereason_soci s_balancereason_hous, stat(mean p50) by(year)
+cls
+tabstat econ curr huma soci hous if time==1, stat(mean) by(t_wealth)
+tabstat econ curr huma soci hous if time==2, stat(mean) by(t_wealth)
+tabstat econ curr huma soci hous if time==3, stat(mean) by(t_wealth)
+tabstat econ curr huma soci hous if time==4, stat(mean) by(t_wealth)
+
+cls
+tabstat econ curr huma soci hous if time==1, stat(mean) by(t_income)
+tabstat econ curr huma soci hous if time==2, stat(mean) by(t_income)
+tabstat econ curr huma soci hous if time==3, stat(mean) by(t_income)
+tabstat econ curr huma soci hous if time==4, stat(mean) by(t_income)
+
+cls
+tabstat econ curr huma soci hous if time==1, stat(mean) by(t_dsr)
+tabstat econ curr huma soci hous if time==2, stat(mean) by(t_dsr)
+tabstat econ curr huma soci hous if time==3, stat(mean) by(t_dsr)
+tabstat econ curr huma soci hous if time==4, stat(mean) by(t_dsr)
+
 /*
 Les dépenses courantes prennent de plus en plus de place dans le portefeuille d'emprunt des ménages.
 */

@@ -20,6 +20,10 @@ do"C:\Users\Arnaud\Documents\GitHub\folderanalysis\ineqmobdebt.do"
 ****************************************
 use"loans_v1", clear
 
+replace loanamount=loanamount/1000
+
+ta loanlender year, col
+
 cls
 * Lenders
 ta lender4 year
@@ -36,8 +40,29 @@ foreach y in 2010 2016 2020 2026 {
 tabstat loanamount if year==`y', stat(mean) by(reason_cat)
 }
 
+
+
+cls
+keep if reason_cat==2
+fre reason_cat
+* Lenders for current expenses
+ta lender4 year
+ta lender4 year, col nofreq
+foreach y in 2010 2016 2020 2026 {
+tabstat loanamount if year==`y', stat(mean) by(lender4)
+}
+
 ****************************************
 * END
+
+
+
+
+
+
+
+
+
 
 
 
@@ -142,16 +167,18 @@ graph export "graph/boxplot.png", as(png) replace
 ****************************************
 use"panel_v1", clear
 
+local var balancereason_curr
+
 *
-tabstat dsr, stat(mean p50 p75 p90 p95 p99 max) by(time)
+tabstat `var', stat(mean p50 p75 p90 p95 p99 max) by(time)
 
 *
 twoway ///
-(kdensity dsr if year==2010 & dsr<140) ///
-(kdensity dsr if year==2016 & dsr<140) ///
-(kdensity dsr if year==2020 & dsr<140) ///
-(kdensity dsr if year==2026 & dsr<140) ///
-, xtitle("Debt service ratio (per cent)") xlabel(0(20)140) ///
+(kdensity `var' if year==2010 & `var'<200) ///
+(kdensity `var' if year==2016 & `var'<200) ///
+(kdensity `var' if year==2020 & `var'<200) ///
+(kdensity `var' if year==2026 & `var'<200) ///
+, xtitle("`var'") xlabel(0(20)140) ///
 ytitle("Density") ///
 legend(order(1 "2010" 2 "2016-17" 3 "2020-21" 4 "2026") pos(6) col(4)) ///
 name(density, replace)
